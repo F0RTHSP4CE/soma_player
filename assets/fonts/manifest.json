@@ -1,0 +1,49 @@
+{
+  "family": "Roboto",
+  "width": "normal (100%)",
+  "source_url": "https://github.com/google/fonts/tree/main/ofl/roboto",
+  "font_sha256": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
+  "alpha_bits": 4,
+  "fonts": [
+    {
+      "name": "Tiny8",
+      "height": 8,
+      "native_ppem": 7,
+      "weight": 400,
+      "alpha_bytes": 1008,
+      "glyph_count": 95
+    },
+    {
+      "name": "Regular20",
+      "height": 20,
+      "native_ppem": 19,
+      "weight": 400,
+      "alpha_bytes": 6176,
+      "glyph_count": 95
+    },
+    {
+      "name": "Regular22",
+      "height": 22,
+      "native_ppem": 21,
+      "weight": 400,
+      "alpha_bytes": 7382,
+      "glyph_count": 95
+    },
+    {
+      "name": "Regular24",
+      "height": 24,
+      "native_ppem": 23,
+      "weight": 400,
+      "alpha_bytes": 9058,
+      "glyph_count": 95
+    },
+    {
+      "name": "Regular32",
+      "height": 32,
+      "native_ppem": 31,
+      "weight": 400,
+      "alpha_bytes": 15943,
+      "glyph_count": 95
+    }
+  ]
+}

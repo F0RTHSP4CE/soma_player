@@ -1,0 +1,2065 @@
+{
+  "captured_at": "2026-11-23T11:21:54.915233+04:00",
+  "resting_state": 0,
+  "total_events": 977,
+  "invalid": 0,
+  "positive": 25,
+  "negative": 53,
+  "applied_net": -28,
+  "events": [
+    {
+      "number": 721,
+      "micros": 66403780,
+      "elapsed_us": null,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 722,
+      "micros": 66403807,
+      "elapsed_us": 27,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 723,
+      "micros": 66423363,
+      "elapsed_us": 19556,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 724,
+      "micros": 67541425,
+      "elapsed_us": 1118062,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 725,
+      "micros": 67541518,
+      "elapsed_us": 93,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 726,
+      "micros": 67541550,
+      "elapsed_us": 32,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 727,
+      "micros": 67541569,
+      "elapsed_us": 19,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 728,
+      "micros": 67611689,
+      "elapsed_us": 70120,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 729,
+      "micros": 67627736,
+      "elapsed_us": 16047,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 730,
+      "micros": 67637122,
+      "elapsed_us": 9386,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 731,
+      "micros": 67761268,
+      "elapsed_us": 124146,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 732,
+      "micros": 67789949,
+      "elapsed_us": 28681,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 733,
+      "micros": 67789982,
+      "elapsed_us": 33,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 734,
+      "micros": 67789986,
+      "elapsed_us": 4,
+      "state": 0,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 735,
+      "micros": 67789992,
+      "elapsed_us": 6,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 736,
+      "micros": 67790005,
+      "elapsed_us": 13,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 737,
+      "micros": 67794751,
+      "elapsed_us": 4746,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 738,
+      "micros": 67794758,
+      "elapsed_us": 7,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 739,
+      "micros": 67794762,
+      "elapsed_us": 4,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 740,
+      "micros": 67794766,
+      "elapsed_us": 4,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 741,
+      "micros": 67794770,
+      "elapsed_us": 4,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 742,
+      "micros": 67800231,
+      "elapsed_us": 5461,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 743,
+      "micros": 67800235,
+      "elapsed_us": 4,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 744,
+      "micros": 67800239,
+      "elapsed_us": 4,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 745,
+      "micros": 67814665,
+      "elapsed_us": 14426,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 746,
+      "micros": 67814686,
+      "elapsed_us": 21,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 747,
+      "micros": 67814713,
+      "elapsed_us": 27,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 748,
+      "micros": 67814731,
+      "elapsed_us": 18,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 749,
+      "micros": 67814772,
+      "elapsed_us": 41,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 750,
+      "micros": 67834843,
+      "elapsed_us": 20071,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 751,
+      "micros": 67839206,
+      "elapsed_us": 4363,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 752,
+      "micros": 67846783,
+      "elapsed_us": 7577,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 753,
+      "micros": 67864292,
+      "elapsed_us": 17509,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 754,
+      "micros": 67864299,
+      "elapsed_us": 7,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 755,
+      "micros": 67864304,
+      "elapsed_us": 5,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 756,
+      "micros": 67889802,
+      "elapsed_us": 25498,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 757,
+      "micros": 67889811,
+      "elapsed_us": 9,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 758,
+      "micros": 67895806,
+      "elapsed_us": 5995,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 759,
+      "micros": 67908328,
+      "elapsed_us": 12522,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 760,
+      "micros": 67943500,
+      "elapsed_us": 35172,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 761,
+      "micros": 67943527,
+      "elapsed_us": 27,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 762,
+      "micros": 67943532,
+      "elapsed_us": 5,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 763,
+      "micros": 68550212,
+      "elapsed_us": 606680,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 764,
+      "micros": 68550261,
+      "elapsed_us": 49,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 765,
+      "micros": 68556974,
+      "elapsed_us": 6713,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 766,
+      "micros": 68556980,
+      "elapsed_us": 6,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 767,
+      "micros": 68570058,
+      "elapsed_us": 13078,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 768,
+      "micros": 68570072,
+      "elapsed_us": 14,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 769,
+      "micros": 68570076,
+      "elapsed_us": 4,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 770,
+      "micros": 68614985,
+      "elapsed_us": 44909,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 771,
+      "micros": 68647075,
+      "elapsed_us": 32090,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 772,
+      "micros": 68651929,
+      "elapsed_us": 4854,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 773,
+      "micros": 68663551,
+      "elapsed_us": 11622,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 774,
+      "micros": 68687857,
+      "elapsed_us": 24306,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 775,
+      "micros": 68738340,
+      "elapsed_us": 50483,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 776,
+      "micros": 68754191,
+      "elapsed_us": 15851,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 777,
+      "micros": 68754207,
+      "elapsed_us": 16,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 778,
+      "micros": 68754228,
+      "elapsed_us": 21,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 779,
+      "micros": 68754240,
+      "elapsed_us": 12,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 780,
+      "micros": 68754244,
+      "elapsed_us": 4,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 781,
+      "micros": 68754354,
+      "elapsed_us": 110,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 782,
+      "micros": 68754429,
+      "elapsed_us": 75,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 783,
+      "micros": 68754517,
+      "elapsed_us": 88,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 784,
+      "micros": 68754672,
+      "elapsed_us": 155,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 785,
+      "micros": 68754677,
+      "elapsed_us": 5,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 786,
+      "micros": 68789413,
+      "elapsed_us": 34736,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 787,
+      "micros": 68790255,
+      "elapsed_us": 842,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 788,
+      "micros": 68790285,
+      "elapsed_us": 30,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 789,
+      "micros": 70192543,
+      "elapsed_us": 1402258,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 790,
+      "micros": 70192670,
+      "elapsed_us": 127,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 791,
+      "micros": 70192678,
+      "elapsed_us": 8,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 792,
+      "micros": 70192890,
+      "elapsed_us": 212,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 793,
+      "micros": 70193280,
+      "elapsed_us": 390,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 794,
+      "micros": 70436942,
+      "elapsed_us": 243662,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 795,
+      "micros": 70437210,
+      "elapsed_us": 268,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 796,
+      "micros": 70437346,
+      "elapsed_us": 136,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 797,
+      "micros": 70487346,
+      "elapsed_us": 50000,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 798,
+      "micros": 70487411,
+      "elapsed_us": 65,
+      "state": 0,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 799,
+      "micros": 70487415,
+      "elapsed_us": 4,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 800,
+      "micros": 70515111,
+      "elapsed_us": 27696,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 801,
+      "micros": 71149458,
+      "elapsed_us": 634347,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 802,
+      "micros": 71350077,
+      "elapsed_us": 200619,
+      "state": 0,
+      "changed": 1,
+      "detent": 1
+    },
+    {
+      "number": 803,
+      "micros": 71372258,
+      "elapsed_us": 22181,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 804,
+      "micros": 71407139,
+      "elapsed_us": 34881,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 805,
+      "micros": 72480008,
+      "elapsed_us": 1072869,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 806,
+      "micros": 72480114,
+      "elapsed_us": 106,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 807,
+      "micros": 72480127,
+      "elapsed_us": 13,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 808,
+      "micros": 72674098,
+      "elapsed_us": 193971,
+      "state": 0,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 809,
+      "micros": 72733298,
+      "elapsed_us": 59200,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 810,
+      "micros": 72793615,
+      "elapsed_us": 60317,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 811,
+      "micros": 72793619,
+      "elapsed_us": 4,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 812,
+      "micros": 72793667,
+      "elapsed_us": 48,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 813,
+      "micros": 72793683,
+      "elapsed_us": 16,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 814,
+      "micros": 72793702,
+      "elapsed_us": 19,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 815,
+      "micros": 73399969,
+      "elapsed_us": 606267,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 816,
+      "micros": 73583067,
+      "elapsed_us": 183098,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 817,
+      "micros": 73599976,
+      "elapsed_us": 16909,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 818,
+      "micros": 73599981,
+      "elapsed_us": 5,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 819,
+      "micros": 73599991,
+      "elapsed_us": 10,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 820,
+      "micros": 73629214,
+      "elapsed_us": 29223,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 821,
+      "micros": 73629237,
+      "elapsed_us": 23,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 822,
+      "micros": 73629245,
+      "elapsed_us": 8,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 823,
+      "micros": 73629249,
+      "elapsed_us": 4,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 824,
+      "micros": 73629264,
+      "elapsed_us": 15,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 825,
+      "micros": 73629270,
+      "elapsed_us": 6,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 826,
+      "micros": 73629302,
+      "elapsed_us": 32,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 827,
+      "micros": 73629319,
+      "elapsed_us": 17,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 828,
+      "micros": 74063995,
+      "elapsed_us": 434676,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 829,
+      "micros": 74064046,
+      "elapsed_us": 51,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 830,
+      "micros": 74123962,
+      "elapsed_us": 59916,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 831,
+      "micros": 74139280,
+      "elapsed_us": 15318,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 832,
+      "micros": 74139294,
+      "elapsed_us": 14,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 833,
+      "micros": 74158554,
+      "elapsed_us": 19260,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 834,
+      "micros": 74188459,
+      "elapsed_us": 29905,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 835,
+      "micros": 74208316,
+      "elapsed_us": 19857,
+      "state": 0,
+      "changed": 1,
+      "detent": 1
+    },
+    {
+      "number": 836,
+      "micros": 74211540,
+      "elapsed_us": 3224,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 837,
+      "micros": 74211544,
+      "elapsed_us": 4,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 838,
+      "micros": 74217851,
+      "elapsed_us": 6307,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 839,
+      "micros": 74225925,
+      "elapsed_us": 8074,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 840,
+      "micros": 74225943,
+      "elapsed_us": 18,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 841,
+      "micros": 74225946,
+      "elapsed_us": 3,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 842,
+      "micros": 74225959,
+      "elapsed_us": 13,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 843,
+      "micros": 74225998,
+      "elapsed_us": 39,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 844,
+      "micros": 74226002,
+      "elapsed_us": 4,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 845,
+      "micros": 74238179,
+      "elapsed_us": 12177,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 846,
+      "micros": 74238183,
+      "elapsed_us": 4,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 847,
+      "micros": 74238187,
+      "elapsed_us": 4,
+      "state": 0,
+      "changed": 1,
+      "detent": 1
+    },
+    {
+      "number": 848,
+      "micros": 74238209,
+      "elapsed_us": 22,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 849,
+      "micros": 74238226,
+      "elapsed_us": 17,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 850,
+      "micros": 74240788,
+      "elapsed_us": 2562,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 851,
+      "micros": 74245845,
+      "elapsed_us": 5057,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 852,
+      "micros": 74245849,
+      "elapsed_us": 4,
+      "state": 3,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 853,
+      "micros": 74252667,
+      "elapsed_us": 6818,
+      "state": 3,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 854,
+      "micros": 74252671,
+      "elapsed_us": 4,
+      "state": 3,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 855,
+      "micros": 74252675,
+      "elapsed_us": 4,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 856,
+      "micros": 74252683,
+      "elapsed_us": 8,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 857,
+      "micros": 74268200,
+      "elapsed_us": 15517,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 858,
+      "micros": 74268204,
+      "elapsed_us": 4,
+      "state": 0,
+      "changed": 1,
+      "detent": 1
+    },
+    {
+      "number": 859,
+      "micros": 74271667,
+      "elapsed_us": 3463,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 860,
+      "micros": 74278098,
+      "elapsed_us": 6431,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 861,
+      "micros": 74278102,
+      "elapsed_us": 4,
+      "state": 3,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 862,
+      "micros": 74300635,
+      "elapsed_us": 22533,
+      "state": 3,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 863,
+      "micros": 74300639,
+      "elapsed_us": 4,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 864,
+      "micros": 74314421,
+      "elapsed_us": 13782,
+      "state": 0,
+      "changed": 1,
+      "detent": 1
+    },
+    {
+      "number": 865,
+      "micros": 74318562,
+      "elapsed_us": 4141,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 866,
+      "micros": 74324611,
+      "elapsed_us": 6049,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 867,
+      "micros": 74324615,
+      "elapsed_us": 4,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 868,
+      "micros": 74877724,
+      "elapsed_us": 553109,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 869,
+      "micros": 74969870,
+      "elapsed_us": 92146,
+      "state": 0,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 870,
+      "micros": 74983791,
+      "elapsed_us": 13921,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 871,
+      "micros": 74983795,
+      "elapsed_us": 4,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 872,
+      "micros": 74983809,
+      "elapsed_us": 14,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 873,
+      "micros": 74997391,
+      "elapsed_us": 13582,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 874,
+      "micros": 75359691,
+      "elapsed_us": 362300,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 875,
+      "micros": 75359695,
+      "elapsed_us": 4,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 876,
+      "micros": 75359700,
+      "elapsed_us": 5,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 877,
+      "micros": 75359703,
+      "elapsed_us": 3,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 878,
+      "micros": 75413263,
+      "elapsed_us": 53560,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 879,
+      "micros": 75421745,
+      "elapsed_us": 8482,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 880,
+      "micros": 75421759,
+      "elapsed_us": 14,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 881,
+      "micros": 75432064,
+      "elapsed_us": 10305,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 882,
+      "micros": 75432072,
+      "elapsed_us": 8,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 883,
+      "micros": 75432080,
+      "elapsed_us": 8,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 884,
+      "micros": 75432083,
+      "elapsed_us": 3,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 885,
+      "micros": 75818813,
+      "elapsed_us": 386730,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 886,
+      "micros": 76118780,
+      "elapsed_us": 299967,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 887,
+      "micros": 76224770,
+      "elapsed_us": 105990,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 888,
+      "micros": 76292309,
+      "elapsed_us": 67539,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 889,
+      "micros": 76300452,
+      "elapsed_us": 8143,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 890,
+      "micros": 76317988,
+      "elapsed_us": 17536,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 891,
+      "micros": 76360455,
+      "elapsed_us": 42467,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 892,
+      "micros": 76393794,
+      "elapsed_us": 33339,
+      "state": 0,
+      "changed": 1,
+      "detent": 1
+    },
+    {
+      "number": 893,
+      "micros": 76399710,
+      "elapsed_us": 5916,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 894,
+      "micros": 76410546,
+      "elapsed_us": 10836,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 895,
+      "micros": 76410550,
+      "elapsed_us": 4,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 896,
+      "micros": 76410554,
+      "elapsed_us": 4,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 897,
+      "micros": 76437456,
+      "elapsed_us": 26902,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 898,
+      "micros": 76437494,
+      "elapsed_us": 38,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 899,
+      "micros": 76437498,
+      "elapsed_us": 4,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 900,
+      "micros": 76465771,
+      "elapsed_us": 28273,
+      "state": 0,
+      "changed": 1,
+      "detent": 1
+    },
+    {
+      "number": 901,
+      "micros": 76473711,
+      "elapsed_us": 7940,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 902,
+      "micros": 76473715,
+      "elapsed_us": 4,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 903,
+      "micros": 76473718,
+      "elapsed_us": 3,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 904,
+      "micros": 76485142,
+      "elapsed_us": 11424,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 905,
+      "micros": 76485170,
+      "elapsed_us": 28,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 906,
+      "micros": 76485178,
+      "elapsed_us": 8,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 907,
+      "micros": 76485186,
+      "elapsed_us": 8,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 908,
+      "micros": 76485190,
+      "elapsed_us": 4,
+      "state": 3,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 909,
+      "micros": 76509447,
+      "elapsed_us": 24257,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 910,
+      "micros": 76529902,
+      "elapsed_us": 20455,
+      "state": 0,
+      "changed": 1,
+      "detent": 1
+    },
+    {
+      "number": 911,
+      "micros": 76536074,
+      "elapsed_us": 6172,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 912,
+      "micros": 76544452,
+      "elapsed_us": 8378,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 913,
+      "micros": 77667075,
+      "elapsed_us": 1122623,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 914,
+      "micros": 77736911,
+      "elapsed_us": 69836,
+      "state": 0,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 915,
+      "micros": 77751527,
+      "elapsed_us": 14616,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 916,
+      "micros": 77761259,
+      "elapsed_us": 9732,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 917,
+      "micros": 78108471,
+      "elapsed_us": 347212,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 918,
+      "micros": 78155248,
+      "elapsed_us": 46777,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 919,
+      "micros": 78162237,
+      "elapsed_us": 6989,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 920,
+      "micros": 78170399,
+      "elapsed_us": 8162,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 921,
+      "micros": 78667574,
+      "elapsed_us": 497175,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 922,
+      "micros": 78667652,
+      "elapsed_us": 78,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 923,
+      "micros": 78667712,
+      "elapsed_us": 60,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 924,
+      "micros": 78748189,
+      "elapsed_us": 80477,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 925,
+      "micros": 78757774,
+      "elapsed_us": 9585,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 926,
+      "micros": 78757780,
+      "elapsed_us": 6,
+      "state": 1,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 927,
+      "micros": 78757788,
+      "elapsed_us": 8,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 928,
+      "micros": 78757844,
+      "elapsed_us": 56,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 929,
+      "micros": 78772274,
+      "elapsed_us": 14430,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 930,
+      "micros": 79094849,
+      "elapsed_us": 322575,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 931,
+      "micros": 79182257,
+      "elapsed_us": 87408,
+      "state": 0,
+      "changed": 2,
+      "detent": -1
+    },
+    {
+      "number": 932,
+      "micros": 79192895,
+      "elapsed_us": 10638,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 933,
+      "micros": 79192919,
+      "elapsed_us": 24,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 934,
+      "micros": 79192947,
+      "elapsed_us": 28,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 935,
+      "micros": 79192958,
+      "elapsed_us": 11,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 936,
+      "micros": 79192976,
+      "elapsed_us": 18,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 937,
+      "micros": 79192999,
+      "elapsed_us": 23,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 938,
+      "micros": 79193011,
+      "elapsed_us": 12,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 939,
+      "micros": 79193037,
+      "elapsed_us": 26,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 940,
+      "micros": 79193057,
+      "elapsed_us": 20,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 941,
+      "micros": 79193160,
+      "elapsed_us": 103,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 942,
+      "micros": 79193178,
+      "elapsed_us": 18,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 943,
+      "micros": 79193194,
+      "elapsed_us": 16,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 944,
+      "micros": 79193213,
+      "elapsed_us": 19,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 945,
+      "micros": 79193251,
+      "elapsed_us": 38,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 946,
+      "micros": 79193264,
+      "elapsed_us": 13,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 947,
+      "micros": 79193268,
+      "elapsed_us": 4,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 948,
+      "micros": 79193279,
+      "elapsed_us": 11,
+      "state": 1,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 949,
+      "micros": 79210883,
+      "elapsed_us": 17604,
+      "state": 3,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 950,
+      "micros": 79259210,
+      "elapsed_us": 48327,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 951,
+      "micros": 79259277,
+      "elapsed_us": 67,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 952,
+      "micros": 79259282,
+      "elapsed_us": 5,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 953,
+      "micros": 79259303,
+      "elapsed_us": 21,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 954,
+      "micros": 79259394,
+      "elapsed_us": 91,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 955,
+      "micros": 79259446,
+      "elapsed_us": 52,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 956,
+      "micros": 79259505,
+      "elapsed_us": 59,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 957,
+      "micros": 79658035,
+      "elapsed_us": 398530,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 958,
+      "micros": 79658058,
+      "elapsed_us": 23,
+      "state": 2,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 959,
+      "micros": 79658062,
+      "elapsed_us": 4,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 960,
+      "micros": 79798388,
+      "elapsed_us": 140326,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 961,
+      "micros": 79890863,
+      "elapsed_us": 92475,
+      "state": 0,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 962,
+      "micros": 79902337,
+      "elapsed_us": 11474,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 963,
+      "micros": 79928474,
+      "elapsed_us": 26137,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 964,
+      "micros": 80248837,
+      "elapsed_us": 320363,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 965,
+      "micros": 80396213,
+      "elapsed_us": 147376,
+      "state": 0,
+      "changed": 1,
+      "detent": 1
+    },
+    {
+      "number": 966,
+      "micros": 80421763,
+      "elapsed_us": 25550,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 967,
+      "micros": 80421767,
+      "elapsed_us": 4,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 968,
+      "micros": 80421909,
+      "elapsed_us": 142,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 969,
+      "micros": 80454568,
+      "elapsed_us": 32659,
+      "state": 2,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 970,
+      "micros": 80454573,
+      "elapsed_us": 5,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    },
+    {
+      "number": 971,
+      "micros": 80883587,
+      "elapsed_us": 429014,
+      "state": 3,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 972,
+      "micros": 80883760,
+      "elapsed_us": 173,
+      "state": 1,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 973,
+      "micros": 80941668,
+      "elapsed_us": 57908,
+      "state": 0,
+      "changed": 1,
+      "detent": 1
+    },
+    {
+      "number": 974,
+      "micros": 80941678,
+      "elapsed_us": 10,
+      "state": 0,
+      "changed": 0,
+      "detent": 0
+    },
+    {
+      "number": 975,
+      "micros": 80960693,
+      "elapsed_us": 19015,
+      "state": 2,
+      "changed": 2,
+      "detent": 0
+    },
+    {
+      "number": 976,
+      "micros": 80977305,
+      "elapsed_us": 16612,
+      "state": 3,
+      "changed": 1,
+      "detent": 0
+    }
+  ],
+  "ui": {
+    "tuning": false,
+    "candidate": 0,
+    "volume": 47,
+    "last_activity_ms": 80942
+  }
+}

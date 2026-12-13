@@ -1,0 +1,10 @@
+{
+  "firmware_sha256": "3432bc21a2c2b32626df9017f7c0678e49826765d44090856cffc8838102d4bf",
+  "bytes_captured": 1907,
+  "line_feeds": 36,
+  "bare_line_feeds": 0,
+  "doubled_crlf": 0,
+  "help_response": true,
+  "status_response": true,
+  "internal_uart_terminator": "LF (unchanged)"
+}

@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "firmware_sha256": "7015860aa00c2e919dff228987c0e5d79be45b4787d9a93bd25ce5ef74335fd3",
+  "diagnostic_intervals_seconds": [
+    3.002,
+    3.002
+  ],
+  "entry_and_exit_line_endings_tested": [
+    "CRLF",
+    "LF",
+    "CR"
+  ],
+  "quiet_terminal_seconds_per_test": 7,
+  "help_and_status_work": true,
+  "diagnostics_resume_after_exit": true,
+  "crlf_output_verified": true,
+  "wifi_settings_changed": false
+}

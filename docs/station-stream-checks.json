@@ -1,0 +1,416 @@
+{
+  "captured_at": "2026-11-23T04:28:41.479033+04:00",
+  "scope": "Host HTTP stream response and three decoded MP3 frames; not ESP32 listening verification",
+  "passed": 51,
+  "total": 51,
+  "stations": [
+    {
+      "id": "groovesalad",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/groovesalad-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "dronezone",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/dronezone-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "secretagent",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/secretagent-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "deepspaceone",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/deepspaceone-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "beatblender",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/beatblender-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "brfm",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/brfm-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "bootliquor",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/bootliquor-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "bossa",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/bossa-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "chillits",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/chillits-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "christmas",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/christmas-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "xmasrocks",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/xmasrocks-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "cliqhop",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/cliqhop-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "covers",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/covers-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "darkzone",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/darkzone-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "defcon",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/defcon-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "deptstore",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/deptstore-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "digitalis",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/digitalis-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "doomed",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/doomed-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "dz2",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/dz2-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "dubstep",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/dubstep-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "fluid",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/fluid-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "folkfwd",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/folkfwd-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "groovesalad2",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/groovesalad2-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "gsclassic",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/gsclassic-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "reggae",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/reggae-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "illstreet",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/illstreet-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "insound",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/insound-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "indiepop",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/indiepop-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "jollysoul",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/jollysoul-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "seventies",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/seventies-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "lush",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/lush-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "metal",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/metal-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "missioncontrol",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/missioncontrol-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "n5md",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/n5md-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "poptron",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/poptron-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "7soul",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/7soul-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "sf1033",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/sf1033-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "sfinsf",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/sfinsf-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "scanner",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/scanner-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "live",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/live-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "specials",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/specials-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "sonicuniverse",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/sonicuniverse-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "spacestation",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/spacestation-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "suburbsofgoa",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/suburbsofgoa-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "synphaera",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/synphaera-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "thistle",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/thistle-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "tikitime",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/tikitime-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "thetrip",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/thetrip-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "u80s",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/u80s-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "vaporwaves",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/vaporwaves-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    },
+    {
+      "id": "xmasinfrisko",
+      "status": "passed",
+      "url": "http://ice2.somafm.com/xmasinfrisko-128-mp3",
+      "sample_bytes": 8192,
+      "decoded_pcm_bytes": 13824,
+      "relay_failures": []
+    }
+  ]
+}

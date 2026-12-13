@@ -1,0 +1,773 @@
+{
+  "downloaded_on": "2026-11-23T04:27:16.839701+04:00",
+  "catalog_source": "https://somafm.com/channels.json",
+  "role": "station_cover",
+  "runtime_fetch": false,
+  "stations": [
+    {
+      "id": "groovesalad",
+      "name": "Groove Salad",
+      "file": "groovesalad.png",
+      "source": "https://api.somafm.com/logos/256/groovesalad256.png?v=1780812670",
+      "sha256": "82b6cfafb4b0b3791f7bbf8d3905a1d3cfc5f7517a6dcea625c7427d0865893f",
+      "playlist_source": "https://somafm.com/groovesalad.pls",
+      "streams": [
+        "http://ice2.somafm.com/groovesalad-128-mp3",
+        "http://ice6.somafm.com/groovesalad-128-mp3",
+        "http://ice4.somafm.com/groovesalad-128-mp3",
+        "http://ice5.somafm.com/groovesalad-128-mp3"
+      ],
+      "description": "A nicely chilled plate of ambient/downtempo beats and grooves."
+    },
+    {
+      "id": "dronezone",
+      "name": "Drone Zone",
+      "file": "dronezone.png",
+      "source": "https://api.somafm.com/logos/256/dronezone256.png?v=1299123385",
+      "sha256": "b066e2eece762b85c9c175042e09c04672c2cd7f4c401ae1b1a14e6926e02a3b",
+      "playlist_source": "https://somafm.com/dronezone.pls",
+      "streams": [
+        "http://ice2.somafm.com/dronezone-128-mp3",
+        "http://ice6.somafm.com/dronezone-128-mp3",
+        "http://ice4.somafm.com/dronezone-128-mp3",
+        "http://ice5.somafm.com/dronezone-128-mp3"
+      ],
+      "description": "Served best chilled, safe with most medications. Atmospheric textures with minimal beats."
+    },
+    {
+      "id": "secretagent",
+      "name": "Secret Agent",
+      "file": "secretagent.png",
+      "source": "https://api.somafm.com/logos/256/secretagent256.png?v=1299123636",
+      "sha256": "931f1826b183aac1e36433ce618304efbe3e8570dfe34714960c931bca3fbc05",
+      "playlist_source": "https://somafm.com/secretagent.pls",
+      "streams": [
+        "http://ice2.somafm.com/secretagent-128-mp3",
+        "http://ice6.somafm.com/secretagent-128-mp3",
+        "http://ice4.somafm.com/secretagent-128-mp3",
+        "http://ice5.somafm.com/secretagent-128-mp3"
+      ],
+      "description": "The soundtrack for your stylish, mysterious, dangerous life. For Spies and PIs too!"
+    },
+    {
+      "id": "deepspaceone",
+      "name": "Deep Space One",
+      "file": "deepspaceone.png",
+      "source": "https://api.somafm.com/logos/256/deepspaceone256.png?v=1378071300",
+      "sha256": "c05e2deae5ca28775998868d5a850f83679d3bde93b97b1d23cffcd1a59c587c",
+      "playlist_source": "https://somafm.com/deepspaceone.pls",
+      "streams": [
+        "http://ice2.somafm.com/deepspaceone-128-mp3",
+        "http://ice6.somafm.com/deepspaceone-128-mp3",
+        "http://ice4.somafm.com/deepspaceone-128-mp3",
+        "http://ice5.somafm.com/deepspaceone-128-mp3"
+      ],
+      "description": "Deep ambient electronic, experimental and space music. For inner and outer space exploration."
+    },
+    {
+      "id": "beatblender",
+      "name": "Beat Blender",
+      "file": "beatblender.png",
+      "source": "https://api.somafm.com/logos/256/beatblender256.png?v=1299122861",
+      "sha256": "0901264dc06c872ae84590592b7bbd8c68c7db66a2c5d45e70762754fb4a62d6",
+      "playlist_source": "https://somafm.com/beatblender.pls",
+      "streams": [
+        "http://ice2.somafm.com/beatblender-128-mp3",
+        "http://ice6.somafm.com/beatblender-128-mp3",
+        "http://ice4.somafm.com/beatblender-128-mp3",
+        "http://ice5.somafm.com/beatblender-128-mp3"
+      ],
+      "description": "A late night blend of deep-house and downtempo chill."
+    },
+    {
+      "id": "brfm",
+      "name": "Black Rock FM",
+      "file": "brfm.jpg",
+      "source": "https://api.somafm.com/logos/256/brfm256.jpg?v=1342301643",
+      "sha256": "032a549e991e62a01ea3300f817002ebc7e05d0f0897c4e00765f78d4233bca7",
+      "playlist_source": "https://somafm.com/brfm.pls",
+      "streams": [
+        "http://ice2.somafm.com/brfm-128-mp3",
+        "http://ice6.somafm.com/brfm-128-mp3",
+        "http://ice4.somafm.com/brfm-128-mp3",
+        "http://ice5.somafm.com/brfm-128-mp3"
+      ],
+      "description": "From the Black Rock Desert playa to the world, year round!"
+    },
+    {
+      "id": "bootliquor",
+      "name": "Boot Liquor",
+      "file": "bootliquor.png",
+      "source": "https://api.somafm.com/logos/256/bootliquor256.png?v=1299122827",
+      "sha256": "3a47b312998828f6fc2e9ded22250bcefe63e56ac869c8a4bf85db3ac9795c2b",
+      "playlist_source": "https://somafm.com/bootliquor.pls",
+      "streams": [
+        "http://ice2.somafm.com/bootliquor-128-mp3",
+        "http://ice6.somafm.com/bootliquor-128-mp3",
+        "http://ice4.somafm.com/bootliquor-128-mp3",
+        "http://ice5.somafm.com/bootliquor-128-mp3"
+      ],
+      "description": "Americana Roots music for Cowhands, Cowpokes and Cowtippers"
+    },
+    {
+      "id": "bossa",
+      "name": "Bossa Beyond",
+      "file": "bossa.jpg",
+      "source": "https://api.somafm.com/logos/256/bossa256.jpg?v=1781039370",
+      "sha256": "3c634271156a97d45954b0daf9c989e92b02fecc509cd46d1bbf8eeed742fe5a",
+      "playlist_source": "https://somafm.com/bossa.pls",
+      "streams": [
+        "http://ice2.somafm.com/bossa-128-mp3",
+        "http://ice6.somafm.com/bossa-128-mp3",
+        "http://ice4.somafm.com/bossa-128-mp3",
+        "http://ice5.somafm.com/bossa-128-mp3"
+      ],
+      "description": "Silky-smooth, laid-back Brazilian-style rhythms of Bossa Nova, Samba and beyond"
+    },
+    {
+      "id": "chillits",
+      "name": "Chillits Radio",
+      "file": "chillits.png",
+      "source": "https://api.somafm.com/logos/256/chillits256.png?v=1772560615",
+      "sha256": "aa2b0b3c63c5b8c80a45f4575adb46b825332a575db7aa2da9e2b2211abe72b3",
+      "playlist_source": "https://somafm.com/chillits.pls",
+      "streams": [
+        "http://ice2.somafm.com/chillits-128-mp3",
+        "http://ice6.somafm.com/chillits-128-mp3",
+        "http://ice4.somafm.com/chillits-128-mp3",
+        "http://ice5.somafm.com/chillits-128-mp3"
+      ],
+      "description": "Celebrating 25 years of music, chilling and camping"
+    },
+    {
+      "id": "christmas",
+      "name": "Christmas Lounge",
+      "file": "christmas.png",
+      "source": "https://api.somafm.com/logos/256/christmas256.png?v=1342304089",
+      "sha256": "ed208ee671382d8ca1c174aa91f95b8a36351c3a1a6fb43317e0c860973b0143",
+      "playlist_source": "https://somafm.com/christmas.pls",
+      "streams": [
+        "http://ice2.somafm.com/christmas-128-mp3",
+        "http://ice6.somafm.com/christmas-128-mp3",
+        "http://ice4.somafm.com/christmas-128-mp3",
+        "http://ice5.somafm.com/christmas-128-mp3"
+      ],
+      "description": "Chilled holiday grooves and classic winter lounge tracks. (Kid and Parent safe!)"
+    },
+    {
+      "id": "xmasrocks",
+      "name": "Christmas Rocks!",
+      "file": "xmasrocks.png",
+      "source": "https://api.somafm.com/logos/256/xmasrocks256.png?v=1351794707",
+      "sha256": "6a35a21d49c8de24f8cd15315c042c991e4150149334e67f6e8cabbde6c310d7",
+      "playlist_source": "https://somafm.com/xmasrocks.pls",
+      "streams": [
+        "http://ice2.somafm.com/xmasrocks-128-mp3",
+        "http://ice6.somafm.com/xmasrocks-128-mp3",
+        "http://ice4.somafm.com/xmasrocks-128-mp3",
+        "http://ice5.somafm.com/xmasrocks-128-mp3"
+      ],
+      "description": "Have your self an indie/alternative holiday season!"
+    },
+    {
+      "id": "cliqhop",
+      "name": "cliqhop idm",
+      "file": "cliqhop.png",
+      "source": "https://api.somafm.com/logos/256/cliqhop256.png?v=1491429881",
+      "sha256": "4c09067aca890d5987562ff208ba5a5c0ec6a7a3afd09d9ed2f85fd242bcee10",
+      "playlist_source": "https://somafm.com/cliqhop.pls",
+      "streams": [
+        "http://ice2.somafm.com/cliqhop-128-mp3",
+        "http://ice6.somafm.com/cliqhop-128-mp3",
+        "http://ice4.somafm.com/cliqhop-128-mp3",
+        "http://ice5.somafm.com/cliqhop-128-mp3"
+      ],
+      "description": "Blips'n'beeps backed mostly w/beats. Intelligent Dance Music."
+    },
+    {
+      "id": "covers",
+      "name": "Covers",
+      "file": "covers.png",
+      "source": "https://api.somafm.com/logos/256/covers256.png?v=1299185814",
+      "sha256": "78af6dc1d5d8c1ef4fbb07ab6478ddc61167a5b96463791f88d07cecf44c7caa",
+      "playlist_source": "https://somafm.com/covers.pls",
+      "streams": [
+        "http://ice2.somafm.com/covers-128-mp3",
+        "http://ice6.somafm.com/covers-128-mp3",
+        "http://ice4.somafm.com/covers-128-mp3",
+        "http://ice5.somafm.com/covers-128-mp3"
+      ],
+      "description": "Just covers. Songs you know by artists you don't. We've got you covered."
+    },
+    {
+      "id": "darkzone",
+      "name": "The Dark Zone",
+      "file": "darkzone.jpg",
+      "source": "https://api.somafm.com/logos/256/darkzone256.jpg?v=1674958814",
+      "sha256": "7e02a9382bc37d055a2fab46b663e7a172cfeca5eb85642de054a921baafa9cd",
+      "playlist_source": "https://somafm.com/darkzone.pls",
+      "streams": [
+        "http://ice2.somafm.com/darkzone-128-mp3",
+        "http://ice6.somafm.com/darkzone-128-mp3",
+        "http://ice4.somafm.com/darkzone-128-mp3",
+        "http://ice5.somafm.com/darkzone-128-mp3"
+      ],
+      "description": "The darker side of deep ambient. Music for staring into the Abyss."
+    },
+    {
+      "id": "defcon",
+      "name": "DEF CON Radio",
+      "file": "defcon.png",
+      "source": "https://api.somafm.com/logos/256/defcon256.png?v=1781243225",
+      "sha256": "2973ffa125c6db1f7bc4ec8b4c76ab2c18fe95d70a263c6c60be134e9cddb80c",
+      "playlist_source": "https://somafm.com/defcon.pls",
+      "streams": [
+        "http://ice2.somafm.com/defcon-128-mp3",
+        "http://ice6.somafm.com/defcon-128-mp3",
+        "http://ice4.somafm.com/defcon-128-mp3",
+        "http://ice5.somafm.com/defcon-128-mp3"
+      ],
+      "description": "Music for Hacking. The DEF CON Year-Round Channel."
+    },
+    {
+      "id": "deptstore",
+      "name": "Department Store Christmas",
+      "file": "deptstore.png",
+      "source": "https://api.somafm.com/logos/256/deptstore256.png?v=1576736359",
+      "sha256": "6d7a4fe2d1a351186e448db109817f9a4e4864dd5611c73861273f017a18374a",
+      "playlist_source": "https://somafm.com/deptstore.pls",
+      "streams": [
+        "http://ice2.somafm.com/deptstore-128-mp3",
+        "http://ice6.somafm.com/deptstore-128-mp3",
+        "http://ice4.somafm.com/deptstore-128-mp3",
+        "http://ice5.somafm.com/deptstore-128-mp3"
+      ],
+      "description": "Holiday Elevator Music from a more innocent time."
+    },
+    {
+      "id": "digitalis",
+      "name": "Digitalis",
+      "file": "digitalis.png",
+      "source": "https://api.somafm.com/logos/256/digitalis256.png?v=1299123280",
+      "sha256": "b65dcd4a5b72b976c400a145d44313d72ea0b85e7ec3e2c31513c1a32e76d665",
+      "playlist_source": "https://somafm.com/digitalis.pls",
+      "streams": [
+        "http://ice2.somafm.com/digitalis-128-mp3",
+        "http://ice6.somafm.com/digitalis-128-mp3",
+        "http://ice4.somafm.com/digitalis-128-mp3",
+        "http://ice5.somafm.com/digitalis-128-mp3"
+      ],
+      "description": "Digitally affected analog rock to calm the agitated heart."
+    },
+    {
+      "id": "doomed",
+      "name": "Doomed",
+      "file": "doomed.png",
+      "source": "https://api.somafm.com/logos/256/doomed256.png?v=1299123314",
+      "sha256": "57d74b917aaf626dfca59b03a75d9400235ec3bbe88da5e7dd1244dd019caffd",
+      "playlist_source": "https://somafm.com/doomed.pls",
+      "streams": [
+        "http://ice2.somafm.com/doomed-128-mp3",
+        "http://ice6.somafm.com/doomed-128-mp3",
+        "http://ice4.somafm.com/doomed-128-mp3",
+        "http://ice5.somafm.com/doomed-128-mp3"
+      ],
+      "description": "Where every day is Halloween: Dark industrial/ambient music for tortured souls."
+    },
+    {
+      "id": "dz2",
+      "name": "Drone Zone 2",
+      "file": "dz2.png",
+      "source": "https://api.somafm.com/logos/256/dz2256.png?v=1776988036",
+      "sha256": "9017d34c8e835a136cbba622273ddafb4a7695563fb5b584186323c4e9e32880",
+      "playlist_source": "https://somafm.com/dz2.pls",
+      "streams": [
+        "http://ice2.somafm.com/dz2-128-mp3",
+        "http://ice6.somafm.com/dz2-128-mp3",
+        "http://ice4.somafm.com/dz2-128-mp3",
+        "http://ice5.somafm.com/dz2-128-mp3"
+      ],
+      "description": "A more eclectic alternative mix of atmospheric textures with minimal beats."
+    },
+    {
+      "id": "dubstep",
+      "name": "Dub Step Beyond",
+      "file": "dubstep.png",
+      "source": "https://api.somafm.com/logos/256/dubstep256.png?v=1338924204",
+      "sha256": "dde01fcdbf312a3a5b68f05a1095447f06cd5be49571d11d015583e41ac6c8fb",
+      "playlist_source": "https://somafm.com/dubstep.pls",
+      "streams": [
+        "http://ice2.somafm.com/dubstep-128-mp3",
+        "http://ice6.somafm.com/dubstep-128-mp3",
+        "http://ice4.somafm.com/dubstep-128-mp3",
+        "http://ice5.somafm.com/dubstep-128-mp3"
+      ],
+      "description": "Dubstep, Dub and Deep Bass. May damage speakers at high volume."
+    },
+    {
+      "id": "fluid",
+      "name": "Fluid",
+      "file": "fluid.jpg",
+      "source": "https://api.somafm.com/logos/256/fluid256.jpg?v=1436822911",
+      "sha256": "0da9f226acd4c0ff291184baeec6d21482c57717c875236664deadafb85bc73b",
+      "playlist_source": "https://somafm.com/fluid.pls",
+      "streams": [
+        "http://ice2.somafm.com/fluid-128-mp3",
+        "http://ice6.somafm.com/fluid-128-mp3",
+        "http://ice4.somafm.com/fluid-128-mp3",
+        "http://ice5.somafm.com/fluid-128-mp3"
+      ],
+      "description": "Drown in the electronic sound of instrumental hiphop, future soul and liquid trap."
+    },
+    {
+      "id": "folkfwd",
+      "name": "Folk Forward",
+      "file": "folkfwd.png",
+      "source": "https://api.somafm.com/logos/256/folkfwd256.png?v=1358300374",
+      "sha256": "5fcadeb493d332804ed0602a3b2759ac3d8af422cf63275101dca336b0acbdd3",
+      "playlist_source": "https://somafm.com/folkfwd.pls",
+      "streams": [
+        "http://ice2.somafm.com/folkfwd-128-mp3",
+        "http://ice6.somafm.com/folkfwd-128-mp3",
+        "http://ice4.somafm.com/folkfwd-128-mp3",
+        "http://ice5.somafm.com/folkfwd-128-mp3"
+      ],
+      "description": "Indie Folk, Alt-folk and the occasional folk classics."
+    },
+    {
+      "id": "groovesalad2",
+      "name": "Groove Salad 2",
+      "file": "groovesalad2.png",
+      "source": "https://api.somafm.com/logos/256/groovesalad2256.png?v=1779933335",
+      "sha256": "f0810693c37c791e36e3cdfd67e1a543c0e33659074ae85d158599c737b2c83a",
+      "playlist_source": "https://somafm.com/groovesalad2.pls",
+      "streams": [
+        "http://ice2.somafm.com/groovesalad2-128-mp3",
+        "http://ice6.somafm.com/groovesalad2-128-mp3",
+        "http://ice4.somafm.com/groovesalad2-128-mp3",
+        "http://ice5.somafm.com/groovesalad2-128-mp3"
+      ],
+      "description": "A different mix of  nicely chilled ambient/downtempo beats and grooves."
+    },
+    {
+      "id": "gsclassic",
+      "name": "Groove Salad Classic",
+      "file": "gsclassic.jpg",
+      "source": "https://api.somafm.com/logos/256/gsclassic256.jpg?v=1747344773",
+      "sha256": "668d2ba66509502efb68b7daf5237315de6211bcc9ba7def7d1f49fc936215f1",
+      "playlist_source": "https://somafm.com/gsclassic.pls",
+      "streams": [
+        "http://ice2.somafm.com/gsclassic-128-mp3",
+        "http://ice6.somafm.com/gsclassic-128-mp3",
+        "http://ice4.somafm.com/gsclassic-128-mp3",
+        "http://ice5.somafm.com/gsclassic-128-mp3"
+      ],
+      "description": "The classic (early 2000s) version of a nicely chilled plate of ambient/downtempo beats and grooves."
+    },
+    {
+      "id": "reggae",
+      "name": "Heavyweight Reggae",
+      "file": "reggae.png",
+      "source": "https://api.somafm.com/logos/256/reggae256.png?v=1579290261",
+      "sha256": "d46c39fbf1d265a0ee3bab9203d1bd4152c91a2189c8b35bd4e37ec0884c99c9",
+      "playlist_source": "https://somafm.com/reggae.pls",
+      "streams": [
+        "http://ice2.somafm.com/reggae-128-mp3",
+        "http://ice6.somafm.com/reggae-128-mp3",
+        "http://ice4.somafm.com/reggae-128-mp3",
+        "http://ice5.somafm.com/reggae-128-mp3"
+      ],
+      "description": "Reggae, Ska, Rocksteady classic and deep tracks."
+    },
+    {
+      "id": "illstreet",
+      "name": "Illinois Street Lounge",
+      "file": "illstreet.jpg",
+      "source": "https://api.somafm.com/logos/256/illstreet256.jpg?v=1747344745",
+      "sha256": "f817d77234a9ce1389bbdc6ef511846726bfc8397ff5d5118058f3f459973edc",
+      "playlist_source": "https://somafm.com/illstreet.pls",
+      "streams": [
+        "http://ice2.somafm.com/illstreet-128-mp3",
+        "http://ice6.somafm.com/illstreet-128-mp3",
+        "http://ice4.somafm.com/illstreet-128-mp3",
+        "http://ice5.somafm.com/illstreet-128-mp3"
+      ],
+      "description": "Classic bachelor pad, playful exotica and vintage music of tomorrow."
+    },
+    {
+      "id": "insound",
+      "name": "The In-Sound",
+      "file": "insound.jpg",
+      "source": "https://api.somafm.com/logos/256/insound256.jpg?v=1781039370",
+      "sha256": "559b648ddb9e13d87fcecbd65acfdc403d046d437d1de75b9291fff49853c1af",
+      "playlist_source": "https://somafm.com/insound.pls",
+      "streams": [
+        "http://ice2.somafm.com/insound-128-mp3",
+        "http://ice6.somafm.com/insound-128-mp3",
+        "http://ice4.somafm.com/insound-128-mp3",
+        "http://ice5.somafm.com/insound-128-mp3"
+      ],
+      "description": "60s/70s Hipster Euro Pop where psychedelic melodies meets groovy vibes."
+    },
+    {
+      "id": "indiepop",
+      "name": "Indie Pop Rocks!",
+      "file": "indiepop.png",
+      "source": "https://api.somafm.com/logos/256/indiepop256.png?v=1299188003",
+      "sha256": "5a7f5a582914f9c5c037b385ada012a78f64c0c33a6e90c3a80e66c8687c49a6",
+      "playlist_source": "https://somafm.com/indiepop.pls",
+      "streams": [
+        "http://ice2.somafm.com/indiepop-128-mp3",
+        "http://ice6.somafm.com/indiepop-128-mp3",
+        "http://ice4.somafm.com/indiepop-128-mp3",
+        "http://ice5.somafm.com/indiepop-128-mp3"
+      ],
+      "description": "New and classic favorite indie pop tracks."
+    },
+    {
+      "id": "jollysoul",
+      "name": "Jolly Ol' Soul",
+      "file": "jollysoul.png",
+      "source": "https://api.somafm.com/logos/256/jollysoul256.png?v=1417386956",
+      "sha256": "f24d09ad2906f7cfa94447f9b2107a91e9e2828627389af1a40a2cbfbabce602",
+      "playlist_source": "https://somafm.com/jollysoul.pls",
+      "streams": [
+        "http://ice2.somafm.com/jollysoul-128-mp3",
+        "http://ice6.somafm.com/jollysoul-128-mp3",
+        "http://ice4.somafm.com/jollysoul-128-mp3",
+        "http://ice5.somafm.com/jollysoul-128-mp3"
+      ],
+      "description": "Where we cut right to the soul of the season."
+    },
+    {
+      "id": "seventies",
+      "name": "Left Coast 70s",
+      "file": "seventies.jpg",
+      "source": "https://api.somafm.com/logos/256/seventies256.jpg?v=1435992064",
+      "sha256": "6495cab2505fa944481f6b1475c0169e9268ef7e9670d781f8726180ba6f4032",
+      "playlist_source": "https://somafm.com/seventies.pls",
+      "streams": [
+        "http://ice2.somafm.com/seventies-128-mp3",
+        "http://ice6.somafm.com/seventies-128-mp3",
+        "http://ice4.somafm.com/seventies-128-mp3",
+        "http://ice5.somafm.com/seventies-128-mp3"
+      ],
+      "description": "Mellow album rock from the Seventies. Yacht not required."
+    },
+    {
+      "id": "lush",
+      "name": "Lush",
+      "file": "lush.png",
+      "source": "https://api.somafm.com/logos/256/lush256.png?v=1439940390",
+      "sha256": "0b6470a30e99f668fc4bcae1cde284ceff5abb54758a30453562b9a778c07a52",
+      "playlist_source": "https://somafm.com/lush.pls",
+      "streams": [
+        "http://ice2.somafm.com/lush-128-mp3",
+        "http://ice6.somafm.com/lush-128-mp3",
+        "http://ice4.somafm.com/lush-128-mp3",
+        "http://ice5.somafm.com/lush-128-mp3"
+      ],
+      "description": "Sensuous and mellow female vocals, many with an electronic influence."
+    },
+    {
+      "id": "metal",
+      "name": "Metal Detector",
+      "file": "metal.png",
+      "source": "https://api.somafm.com/logos/256/metal256.png?v=1438371170",
+      "sha256": "6d62c563319293a173c8e2c0e446185f0264070e888c354dab4b76e17c6fc470",
+      "playlist_source": "https://somafm.com/metal.pls",
+      "streams": [
+        "http://ice2.somafm.com/metal-128-mp3",
+        "http://ice6.somafm.com/metal-128-mp3",
+        "http://ice4.somafm.com/metal-128-mp3",
+        "http://ice5.somafm.com/metal-128-mp3"
+      ],
+      "description": "From black to doom, prog to sludge, thrash to post, stoner to crossover, punk to industrial."
+    },
+    {
+      "id": "missioncontrol",
+      "name": "Mission Control",
+      "file": "missioncontrol.png",
+      "source": "https://api.somafm.com/logos/256/missioncontrol256.png?v=1342304313",
+      "sha256": "34c1234ae399d997d81db93dea5b53b17aae5e34cc1191ec730f8473536355ba",
+      "playlist_source": "https://somafm.com/missioncontrol.pls",
+      "streams": [
+        "http://ice2.somafm.com/missioncontrol-128-mp3",
+        "http://ice6.somafm.com/missioncontrol-128-mp3",
+        "http://ice4.somafm.com/missioncontrol-128-mp3",
+        "http://ice5.somafm.com/missioncontrol-128-mp3"
+      ],
+      "description": "Celebrating NASA and Space Explorers everywhere."
+    },
+    {
+      "id": "n5md",
+      "name": "n5MD Radio",
+      "file": "n5md.png",
+      "source": "https://api.somafm.com/logos/256/n5md256.png?v=1605058454",
+      "sha256": "4901b5063793d016b6bf5672a3db101245daa4d866872520cc444865dd8b51e6",
+      "playlist_source": "https://somafm.com/n5md.pls",
+      "streams": [
+        "http://ice2.somafm.com/n5md-128-mp3",
+        "http://ice6.somafm.com/n5md-128-mp3",
+        "http://ice4.somafm.com/n5md-128-mp3",
+        "http://ice5.somafm.com/n5md-128-mp3"
+      ],
+      "description": "Emotional Experiments in Music: Ambient, modern composition, post-rock, & experimental electronic music"
+    },
+    {
+      "id": "poptron",
+      "name": "PopTron",
+      "file": "poptron.png",
+      "source": "https://api.somafm.com/logos/256/poptron256.png?v=1299124081",
+      "sha256": "a4d112f95dbc45c8389df3a8aed68b9683d6161ba5b6e0c926b21876a5334a54",
+      "playlist_source": "https://somafm.com/poptron.pls",
+      "streams": [
+        "http://ice2.somafm.com/poptron-128-mp3",
+        "http://ice6.somafm.com/poptron-128-mp3",
+        "http://ice4.somafm.com/poptron-128-mp3",
+        "http://ice5.somafm.com/poptron-128-mp3"
+      ],
+      "description": "Electropop and indie dance rock with sparkle and pop."
+    },
+    {
+      "id": "7soul",
+      "name": "Seven Inch Soul",
+      "file": "7soul.png",
+      "source": "https://api.somafm.com/logos/256/7soul256.png?v=1396144572",
+      "sha256": "a007c5fa633c745b1f9439b977ea85b9403110b88c7bc3505b3b4cea761a1a26",
+      "playlist_source": "https://somafm.com/7soul.pls",
+      "streams": [
+        "http://ice2.somafm.com/7soul-128-mp3",
+        "http://ice6.somafm.com/7soul-128-mp3",
+        "http://ice4.somafm.com/7soul-128-mp3",
+        "http://ice5.somafm.com/7soul-128-mp3"
+      ],
+      "description": "Vintage soul tracks from the original 45 RPM vinyl."
+    },
+    {
+      "id": "sf1033",
+      "name": "SF 10-33",
+      "file": "sf1033.png",
+      "source": "https://api.somafm.com/logos/256/sf1033256.png?v=1335919756",
+      "sha256": "3697ad9f48b4f354f5f2ad132f707a034d9f9ece411c324e64ca80ce3d3199c9",
+      "playlist_source": "https://somafm.com/sf1033.pls",
+      "streams": [
+        "http://ice2.somafm.com/sf1033-128-mp3",
+        "http://ice6.somafm.com/sf1033-128-mp3",
+        "http://ice4.somafm.com/sf1033-128-mp3",
+        "http://ice5.somafm.com/sf1033-128-mp3"
+      ],
+      "description": "Ambient music mixed with the sounds of San Francisco public safety radio traffic."
+    },
+    {
+      "id": "sfinsf",
+      "name": "SF in SF",
+      "file": "sfinsf.jpg",
+      "source": "https://api.somafm.com/logos/256/sfinsf256.jpg?v=1674967917",
+      "sha256": "4d3ae4d9970ee2c58b0c75720f794dfa3f217cc94dee2be196b3023a0f9428f1",
+      "playlist_source": "https://somafm.com/sfinsf.pls",
+      "streams": [
+        "http://ice2.somafm.com/sfinsf-128-mp3",
+        "http://ice6.somafm.com/sfinsf-128-mp3",
+        "http://ice4.somafm.com/sfinsf-128-mp3",
+        "http://ice5.somafm.com/sfinsf-128-mp3"
+      ],
+      "description": "Author readings and discussions from the science fiction, fantasy, horror, and genre literary fields."
+    },
+    {
+      "id": "scanner",
+      "name": "SF Police Scanner",
+      "file": "scanner.png",
+      "source": "https://api.somafm.com/logos/256/scanner256.png?v=1674935912",
+      "sha256": "3697ad9f48b4f354f5f2ad132f707a034d9f9ece411c324e64ca80ce3d3199c9",
+      "playlist_source": "https://somafm.com/scanner.pls",
+      "streams": [
+        "http://ice2.somafm.com/scanner-128-mp3",
+        "http://ice6.somafm.com/scanner-128-mp3",
+        "http://ice4.somafm.com/scanner-128-mp3",
+        "http://ice5.somafm.com/scanner-128-mp3"
+      ],
+      "description": "San Francisco Public Safety Scanner Feed"
+    },
+    {
+      "id": "live",
+      "name": "SomaFM Live",
+      "file": "live.png",
+      "source": "https://api.somafm.com/logos/256/live256.png?v=1782343535",
+      "sha256": "9c11b1c6b18f289d5a12a1f681182c8e0ff4eff8ad1cf5d8308c9140f7c03efe",
+      "playlist_source": "https://somafm.com/live.pls",
+      "streams": [
+        "http://ice2.somafm.com/live-128-mp3",
+        "http://ice6.somafm.com/live-128-mp3",
+        "http://ice4.somafm.com/live-128-mp3",
+        "http://ice5.somafm.com/live-128-mp3"
+      ],
+      "description": "Special Live Events and rebroadcasts of past live events"
+    },
+    {
+      "id": "specials",
+      "name": "SomaFM Specials",
+      "file": "specials.png",
+      "source": "https://api.somafm.com/logos/256/specials256.png?v=1674947103",
+      "sha256": "efbed6c643d849c358ae338733741646dbf621fb520d0e709c9c1b60ba6136a1",
+      "playlist_source": "https://somafm.com/specials.pls",
+      "streams": [
+        "http://ice2.somafm.com/specials-128-mp3",
+        "http://ice6.somafm.com/specials-128-mp3",
+        "http://ice4.somafm.com/specials-128-mp3",
+        "http://ice5.somafm.com/specials-128-mp3"
+      ],
+      "description": "Now featuring Afternoon Jazz, Wavepool, DubX, The Surf Report & More!"
+    },
+    {
+      "id": "sonicuniverse",
+      "name": "Sonic Universe",
+      "file": "sonicuniverse.png",
+      "source": "https://api.somafm.com/logos/256/sonicuniverse256.png?v=1299123729",
+      "sha256": "a9eb2ae68d7295d505eb63e97b2e9cb3e2478ee47605b0fa4c53e899de7d7201",
+      "playlist_source": "https://somafm.com/sonicuniverse.pls",
+      "streams": [
+        "http://ice2.somafm.com/sonicuniverse-128-mp3",
+        "http://ice6.somafm.com/sonicuniverse-128-mp3",
+        "http://ice4.somafm.com/sonicuniverse-128-mp3",
+        "http://ice5.somafm.com/sonicuniverse-128-mp3"
+      ],
+      "description": "Transcending the world of jazz with eclectic, avant-garde takes on tradition."
+    },
+    {
+      "id": "spacestation",
+      "name": "Space Station Soma",
+      "file": "spacestation.png",
+      "source": "https://api.somafm.com/logos/256/spacestation256.png?v=1299123676",
+      "sha256": "fdc011a954d6857d0a83b29b5c22ead9b2915ed3bbc9abbc86d48e66217e1b3a",
+      "playlist_source": "https://somafm.com/spacestation.pls",
+      "streams": [
+        "http://ice2.somafm.com/spacestation-128-mp3",
+        "http://ice6.somafm.com/spacestation-128-mp3",
+        "http://ice4.somafm.com/spacestation-128-mp3",
+        "http://ice5.somafm.com/spacestation-128-mp3"
+      ],
+      "description": "Tune in, turn on, space out. Spaced-out ambient and mid-tempo electronica."
+    },
+    {
+      "id": "suburbsofgoa",
+      "name": "Suburbs of Goa",
+      "file": "suburbsofgoa.png",
+      "source": "https://api.somafm.com/logos/256/suburbsofgoa256.png?v=1342303770",
+      "sha256": "b798b52ec69d4195336740b1fb9d33649386f8c96864a3b8b40a120235c41644",
+      "playlist_source": "https://somafm.com/suburbsofgoa.pls",
+      "streams": [
+        "http://ice2.somafm.com/suburbsofgoa-128-mp3",
+        "http://ice6.somafm.com/suburbsofgoa-128-mp3",
+        "http://ice4.somafm.com/suburbsofgoa-128-mp3",
+        "http://ice5.somafm.com/suburbsofgoa-128-mp3"
+      ],
+      "description": "Desi-influenced Asian world beats and beyond."
+    },
+    {
+      "id": "synphaera",
+      "name": "Synphaera Radio",
+      "file": "synphaera.jpg",
+      "source": "https://api.somafm.com/logos/256/synphaera256.jpg?v=1611903685",
+      "sha256": "d271f66e67f34463a33ac2b3ddb99f479b6599483b0b3946d476d91adc7df031",
+      "playlist_source": "https://somafm.com/synphaera.pls",
+      "streams": [
+        "http://ice2.somafm.com/synphaera-128-mp3",
+        "http://ice6.somafm.com/synphaera-128-mp3",
+        "http://ice4.somafm.com/synphaera-128-mp3",
+        "http://ice5.somafm.com/synphaera-128-mp3"
+      ],
+      "description": "Featuring the music from an independent record label focused on modern electronic ambient and space music."
+    },
+    {
+      "id": "thistle",
+      "name": "ThistleRadio",
+      "file": "thistle.jpg",
+      "source": "https://api.somafm.com/logos/256/thistle256.jpg?v=1433008752",
+      "sha256": "01763157c8c5b34301fa8a34c0a9965f5519f97230493c7a40699696e0dfa0f8",
+      "playlist_source": "https://somafm.com/thistle.pls",
+      "streams": [
+        "http://ice2.somafm.com/thistle-128-mp3",
+        "http://ice6.somafm.com/thistle-128-mp3",
+        "http://ice4.somafm.com/thistle-128-mp3",
+        "http://ice5.somafm.com/thistle-128-mp3"
+      ],
+      "description": "Exploring music from Celtic roots and branches"
+    },
+    {
+      "id": "tikitime",
+      "name": "Tiki Time",
+      "file": "tikitime.jpg",
+      "source": "https://api.somafm.com/logos/256/tikitime256.jpg?v=1695348830",
+      "sha256": "ecf48abd27f9d6ff1219adb101c0fd892b0a29f68ccb1f009f667b215d69c114",
+      "playlist_source": "https://somafm.com/tikitime.pls",
+      "streams": [
+        "http://ice2.somafm.com/tikitime-128-mp3",
+        "http://ice6.somafm.com/tikitime-128-mp3",
+        "http://ice4.somafm.com/tikitime-128-mp3",
+        "http://ice5.somafm.com/tikitime-128-mp3"
+      ],
+      "description": "Classic Tiki music and Vintage island rhythms to sip cocktails by."
+    },
+    {
+      "id": "thetrip",
+      "name": "The Trip",
+      "file": "thetrip.jpg",
+      "source": "https://api.somafm.com/logos/256/thetrip256.jpg?v=1447535313",
+      "sha256": "d748b81a89a0971fe9eed1594aee0ff4e78e7b11200d66195f0960a1c16d694a",
+      "playlist_source": "https://somafm.com/thetrip.pls",
+      "streams": [
+        "http://ice2.somafm.com/thetrip-128-mp3",
+        "http://ice6.somafm.com/thetrip-128-mp3",
+        "http://ice4.somafm.com/thetrip-128-mp3",
+        "http://ice5.somafm.com/thetrip-128-mp3"
+      ],
+      "description": "Progressive house / trance. Tip top tunes."
+    },
+    {
+      "id": "u80s",
+      "name": "Underground 80s",
+      "file": "u80s.png",
+      "source": "https://api.somafm.com/logos/256/u80s256.png?v=1418528434",
+      "sha256": "1f4317f347359e39775f0b99862c1b057f20d034fbfacee4f6b4238f7fd55224",
+      "playlist_source": "https://somafm.com/u80s.pls",
+      "streams": [
+        "http://ice2.somafm.com/u80s-128-mp3",
+        "http://ice6.somafm.com/u80s-128-mp3",
+        "http://ice4.somafm.com/u80s-128-mp3",
+        "http://ice5.somafm.com/u80s-128-mp3"
+      ],
+      "description": "Early 80s UK Synthpop and a bit of New Wave."
+    },
+    {
+      "id": "vaporwaves",
+      "name": "Vaporwaves",
+      "file": "vaporwaves.png",
+      "source": "https://api.somafm.com/logos/256/vaporwaves256.png?v=1601767702",
+      "sha256": "d8c570820e686b93a52272fd79c535df7b9cc9db04b256e5f70089442f090710",
+      "playlist_source": "https://somafm.com/vaporwaves.pls",
+      "streams": [
+        "http://ice2.somafm.com/vaporwaves-128-mp3",
+        "http://ice6.somafm.com/vaporwaves-128-mp3",
+        "http://ice4.somafm.com/vaporwaves-128-mp3",
+        "http://ice5.somafm.com/vaporwaves-128-mp3"
+      ],
+      "description": "All Vaporwave. All the time."
+    },
+    {
+      "id": "xmasinfrisko",
+      "name": "Xmas in Frisko",
+      "file": "xmasinfrisko.jpg",
+      "source": "https://api.somafm.com/logos/256/xmasinfrisko256.jpg?v=1444422142",
+      "sha256": "c30dce6d42dabb2cb6cd914cb07b37100fa27d6dcdba7bf233f3b4acaf686b14",
+      "playlist_source": "https://somafm.com/xmasinfrisko.pls",
+      "streams": [
+        "http://ice2.somafm.com/xmasinfrisko-128-mp3",
+        "http://ice6.somafm.com/xmasinfrisko-128-mp3",
+        "http://ice4.somafm.com/xmasinfrisko-128-mp3",
+        "http://ice5.somafm.com/xmasinfrisko-128-mp3"
+      ],
+      "description": "SomaFM's wacky and eclectic holiday mix. Not for the easily offended."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "captured_at": "2026-11-23T12:14:36.724708+04:00",
+  "passed": true,
+  "checks": [
+    "USB help/status responsive on working connection",
+    "Masked password validation and Ctrl-C cancellation",
+    "Forget confirmation cancellation preserves credentials",
+    "Current working profile saved without reading its password",
+    "Asynchronous Wi-Fi network scan",
+    "Failed new credentials retain and restore previous saved network",
+    "Reset reloads saved credentials and buffered audio resumes"
+  ],
+  "password_values_recorded": false,
+  "network_names_in_report": false,
+  "scope": "Live USB console, failed association rollback, saved working profile and reboot; no user password read or entered",
+  "final_firmware_sha256": "fac5fcb0f2b3d643dbefa6b834b2f4da6435110e522eae4bbcd6aee5092ed673",
+  "final_saved_profile_reconnection": true,
+  "final_checked_at": "2026-11-23T12:17:15.436100+04:00"
+}

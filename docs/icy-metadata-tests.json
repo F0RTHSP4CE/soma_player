@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "firmware_sha256": "56083ecb44d9366cbf638ea05aad51448e4cfb5f70ae42f40c098ca5d9ecda64",
+  "icy_interval_audio_bytes": 45000,
+  "metadata_published_after_playback_release": true,
+  "stations_with_stream_titles": [
+    "jollysoul",
+    "seventies"
+  ],
+  "stations_with_advancing_pcm": [
+    "jollysoul"
+  ],
+  "stream_titles": [
+    "[ICY] Playing metadata: Odetta - Shout for Joy",
+    "[ICY] Playing metadata: Fleetwood Mac - Sara"
+  ],
+  "host_parser_and_timeline_sanitizers_passed": true,
+  "json_and_utf8_tests_passed": true,
+  "ring_buffer_tests_passed": true,
+  "live_mp3_audio_bytes_decoded": 219884,
+  "ffmpeg_decode_errors": 0,
+  "builds_passed": [
+    "s3_player",
+    "s3_i2s_poc"
+  ],
+  "scope": "Live ICY startup, PCM playback and user-operated station/volume controls. Counters checked per connection because station changes reset them. Synthetic fragmentation, zero/maximum blocks, quoted/empty/malformed titles, truncated input, buffering/DMA timing, queue limits/reset and rollover. No listening test or natural track-boundary wait."
+}

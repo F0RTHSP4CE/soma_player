@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-26",
+  "title_height_pixels": [
+    24,
+    48
+  ],
+  "artist_y": [
+    122,
+    146
+  ],
+  "stale_y": [
+    170,
+    194
+  ],
+  "description_y": 210,
+  "bytes": 109572,
+  "sha256": "0deafebe8e0d6ac8d14b64159bb166f466b4277ad1d4f8852b9c9e0c6de0e830",
+  "upload_verified_crc32": "55006f17",
+  "checks": [
+    "native, classic and render-check builds passed",
+    "ASan/UBSan wrapping and width-boundary tests passed",
+    "short/long title software previews inspected",
+    "uploader and boot-engine integration passed",
+    "USB display update verified"
+  ]
+}

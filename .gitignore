@@ -1,0 +1,27 @@
+# PlatformIO build output, downloaded dependencies and toolchains
+.pio/
+.pio-core/
+
+# Local credentials and environment files
+include/wifi_credentials.h
+.env
+.env.*
+!.env.example
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Generated and machine-specific editor settings
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# macOS metadata
+.DS_Store
+._*

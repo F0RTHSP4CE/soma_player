@@ -1,0 +1,54 @@
+{
+  "captured_at": "2026-11-23T04:32:06.500298+04:00",
+  "firmware": "s3_player",
+  "firmware_sha256": "03191547a57d091d111ccee8b8f67cf3f13fc3a59a5992a9025ed981c79423e7",
+  "catalog_stations": 51,
+  "observed_stations": [
+    "groovesalad",
+    "scanner"
+  ],
+  "audio_buffer_allocation": "64 KiB PSRAM",
+  "release_reserve_bytes": [
+    50015,
+    50039
+  ],
+  "observed_stats": [
+    {
+      "station": "groovesalad",
+      "volume": 10,
+      "sample_rate": 44100,
+      "submitted_frames": 253698,
+      "dma_starvations": 0,
+      "buffer_bytes": 65536,
+      "muted": 0
+    },
+    {
+      "station": "groovesalad",
+      "volume": 10,
+      "sample_rate": 44100,
+      "submitted_frames": 694530,
+      "dma_starvations": 0,
+      "buffer_bytes": 65536,
+      "muted": 0
+    },
+    {
+      "station": "scanner",
+      "volume": 10,
+      "sample_rate": 44100,
+      "submitted_frames": 45314,
+      "dma_starvations": 0,
+      "buffer_bytes": 55363,
+      "muted": 0
+    },
+    {
+      "station": "scanner",
+      "volume": 10,
+      "sample_rate": 44100,
+      "submitted_frames": 486146,
+      "dma_starvations": 0,
+      "buffer_bytes": 65536,
+      "muted": 0
+    }
+  ],
+  "scope": "ESP32 runtime logs after installation; all 51 streams separately decoded on host, not individually listening-tested on hardware"
+}

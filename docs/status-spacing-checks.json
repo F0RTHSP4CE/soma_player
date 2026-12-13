@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-26",
+  "status": "header only; main-area message removed",
+  "title_y": 86,
+  "artist_y": 146,
+  "description_y": 210,
+  "bytes": 109424,
+  "sha256": "eef732d2dc0a6905dcb39814486f9aadbe3f9e42b87c47d1430c5166ef937863",
+  "upload_verified_crc32": "8e377a15",
+  "checks": [
+    "native, classic and render-check builds passed",
+    "render diagnostic status-only expectations updated",
+    "software preview inspected",
+    "USB display update verified"
+  ]
+}

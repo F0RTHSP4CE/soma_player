@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-11-23T04:29:17.480609+04:00",
+  "jedec_id": "0x684017",
+  "stations": 51,
+  "written_bytes": 1675264,
+  "region_start": 0,
+  "region_end_exclusive": 1675264,
+  "pack_sha256": "0859ca7a735582c11ea55527022fca09ddd799a129bd0c08e10c59ad023fbb4d",
+  "readback_sha256": "0859ca7a735582c11ea55527022fca09ddd799a129bd0c08e10c59ad023fbb4d",
+  "verification": "full byte comparison and SHA256",
+  "mcu_backup": "/tmp/somaplayer-pre-artwork-mcu-1795393632222005000.bin",
+  "spi_region_backup": "/tmp/somaplayer-pre-artwork-spi-1795393634285594000.bin",
+  "restored_target": "btt_player",
+  "restored_firmware_sha256": "853e04d2e234340d174d2834e59f5b9a4d67b311abb5af52691642628dc09957",
+  "player_runtime": {
+    "ready": true,
+    "stations": 51,
+    "cached_station": 0,
+    "read_failures": 0,
+    "last_image_crc32": "60d18aea"
+  }
+}

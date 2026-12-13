@@ -1,0 +1,16 @@
+{
+  "name": "EspressifPwmAudio",
+  "version": "1.1.2",
+  "description": "Vendored Espressif PWM audio driver; see UPSTREAM for source revision.",
+  "license": "Apache-2.0",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "build": {
+    "flags": [
+      "-include esp_idf_version.h",
+      "-DPWM_AUDIO_VER_MAJOR=1",
+      "-DPWM_AUDIO_VER_MINOR=1",
+      "-DPWM_AUDIO_VER_PATCH=2"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-26",
+  "family": "Roboto",
+  "main_font_height": 20,
+  "header_font_height": 18,
+  "footer_font_height": 20,
+  "heading_font_height": 30,
+  "static_ram_bytes": 107268,
+  "bytes": 109648,
+  "sha256": "e116beb02447fc1e4f962f6399739f5bcab198dedd86be1971f262f3c226b01f",
+  "upload_verified_crc32": "d8dd2ca4",
+  "checks": [
+    "native, classic and render-check builds passed",
+    "ASan/UBSan renderer tests passed",
+    "uploader/boot-engine integration passed",
+    "software previews inspected",
+    "USB display update verified"
+  ]
+}

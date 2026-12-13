@@ -1,0 +1,320 @@
+{
+  "format": "SOMAART1",
+  "count": 51,
+  "width": 128,
+  "height": 128,
+  "image_format": "RGB565 little-endian",
+  "header_bytes": 4096,
+  "bytes": 1675264,
+  "sha256": "0859ca7a735582c11ea55527022fca09ddd799a129bd0c08e10c59ad023fbb4d",
+  "catalog_sha256": "a6a7a0a11f1c098ad45e84a38eb6a3783f6f1684ab5f5a9fc5e2535f07beb84a",
+  "payload_crc32": "308cdc4e",
+  "images": [
+    {
+      "id": "groovesalad",
+      "offset": 4096,
+      "bytes": 32768,
+      "crc32": "60d18aea"
+    },
+    {
+      "id": "dronezone",
+      "offset": 36864,
+      "bytes": 32768,
+      "crc32": "ab91d29a"
+    },
+    {
+      "id": "secretagent",
+      "offset": 69632,
+      "bytes": 32768,
+      "crc32": "9bf72bb6"
+    },
+    {
+      "id": "deepspaceone",
+      "offset": 102400,
+      "bytes": 32768,
+      "crc32": "e806b044"
+    },
+    {
+      "id": "beatblender",
+      "offset": 135168,
+      "bytes": 32768,
+      "crc32": "700dbae5"
+    },
+    {
+      "id": "brfm",
+      "offset": 167936,
+      "bytes": 32768,
+      "crc32": "6e0f8679"
+    },
+    {
+      "id": "bootliquor",
+      "offset": 200704,
+      "bytes": 32768,
+      "crc32": "b322e3dd"
+    },
+    {
+      "id": "bossa",
+      "offset": 233472,
+      "bytes": 32768,
+      "crc32": "f6d3c1d8"
+    },
+    {
+      "id": "chillits",
+      "offset": 266240,
+      "bytes": 32768,
+      "crc32": "f3ce4933"
+    },
+    {
+      "id": "christmas",
+      "offset": 299008,
+      "bytes": 32768,
+      "crc32": "5773866d"
+    },
+    {
+      "id": "xmasrocks",
+      "offset": 331776,
+      "bytes": 32768,
+      "crc32": "b2e78c50"
+    },
+    {
+      "id": "cliqhop",
+      "offset": 364544,
+      "bytes": 32768,
+      "crc32": "8a348780"
+    },
+    {
+      "id": "covers",
+      "offset": 397312,
+      "bytes": 32768,
+      "crc32": "483e5adb"
+    },
+    {
+      "id": "darkzone",
+      "offset": 430080,
+      "bytes": 32768,
+      "crc32": "cb158d01"
+    },
+    {
+      "id": "defcon",
+      "offset": 462848,
+      "bytes": 32768,
+      "crc32": "66c30527"
+    },
+    {
+      "id": "deptstore",
+      "offset": 495616,
+      "bytes": 32768,
+      "crc32": "7e591294"
+    },
+    {
+      "id": "digitalis",
+      "offset": 528384,
+      "bytes": 32768,
+      "crc32": "59dd8090"
+    },
+    {
+      "id": "doomed",
+      "offset": 561152,
+      "bytes": 32768,
+      "crc32": "1f4c91d7"
+    },
+    {
+      "id": "dz2",
+      "offset": 593920,
+      "bytes": 32768,
+      "crc32": "1d87e2cb"
+    },
+    {
+      "id": "dubstep",
+      "offset": 626688,
+      "bytes": 32768,
+      "crc32": "5b74216f"
+    },
+    {
+      "id": "fluid",
+      "offset": 659456,
+      "bytes": 32768,
+      "crc32": "fab4147a"
+    },
+    {
+      "id": "folkfwd",
+      "offset": 692224,
+      "bytes": 32768,
+      "crc32": "3ceab85b"
+    },
+    {
+      "id": "groovesalad2",
+      "offset": 724992,
+      "bytes": 32768,
+      "crc32": "44100216"
+    },
+    {
+      "id": "gsclassic",
+      "offset": 757760,
+      "bytes": 32768,
+      "crc32": "40e903df"
+    },
+    {
+      "id": "reggae",
+      "offset": 790528,
+      "bytes": 32768,
+      "crc32": "e18452f9"
+    },
+    {
+      "id": "illstreet",
+      "offset": 823296,
+      "bytes": 32768,
+      "crc32": "a23261a6"
+    },
+    {
+      "id": "insound",
+      "offset": 856064,
+      "bytes": 32768,
+      "crc32": "a32e3c61"
+    },
+    {
+      "id": "indiepop",
+      "offset": 888832,
+      "bytes": 32768,
+      "crc32": "76c2eaad"
+    },
+    {
+      "id": "jollysoul",
+      "offset": 921600,
+      "bytes": 32768,
+      "crc32": "b6ef125b"
+    },
+    {
+      "id": "seventies",
+      "offset": 954368,
+      "bytes": 32768,
+      "crc32": "1b43ade0"
+    },
+    {
+      "id": "lush",
+      "offset": 987136,
+      "bytes": 32768,
+      "crc32": "de009415"
+    },
+    {
+      "id": "metal",
+      "offset": 1019904,
+      "bytes": 32768,
+      "crc32": "f2e680e8"
+    },
+    {
+      "id": "missioncontrol",
+      "offset": 1052672,
+      "bytes": 32768,
+      "crc32": "3281c607"
+    },
+    {
+      "id": "n5md",
+      "offset": 1085440,
+      "bytes": 32768,
+      "crc32": "d52757d0"
+    },
+    {
+      "id": "poptron",
+      "offset": 1118208,
+      "bytes": 32768,
+      "crc32": "9bdb81d9"
+    },
+    {
+      "id": "7soul",
+      "offset": 1150976,
+      "bytes": 32768,
+      "crc32": "007f5070"
+    },
+    {
+      "id": "sf1033",
+      "offset": 1183744,
+      "bytes": 32768,
+      "crc32": "6c412bdb"
+    },
+    {
+      "id": "sfinsf",
+      "offset": 1216512,
+      "bytes": 32768,
+      "crc32": "ad76c9b3"
+    },
+    {
+      "id": "scanner",
+      "offset": 1249280,
+      "bytes": 32768,
+      "crc32": "6c412bdb"
+    },
+    {
+      "id": "live",
+      "offset": 1282048,
+      "bytes": 32768,
+      "crc32": "5b5d9ff5"
+    },
+    {
+      "id": "specials",
+      "offset": 1314816,
+      "bytes": 32768,
+      "crc32": "4c818404"
+    },
+    {
+      "id": "sonicuniverse",
+      "offset": 1347584,
+      "bytes": 32768,
+      "crc32": "cf036dad"
+    },
+    {
+      "id": "spacestation",
+      "offset": 1380352,
+      "bytes": 32768,
+      "crc32": "ed32c384"
+    },
+    {
+      "id": "suburbsofgoa",
+      "offset": 1413120,
+      "bytes": 32768,
+      "crc32": "c353a533"
+    },
+    {
+      "id": "synphaera",
+      "offset": 1445888,
+      "bytes": 32768,
+      "crc32": "62b0aeec"
+    },
+    {
+      "id": "thistle",
+      "offset": 1478656,
+      "bytes": 32768,
+      "crc32": "b196e6c5"
+    },
+    {
+      "id": "tikitime",
+      "offset": 1511424,
+      "bytes": 32768,
+      "crc32": "77ef38e6"
+    },
+    {
+      "id": "thetrip",
+      "offset": 1544192,
+      "bytes": 32768,
+      "crc32": "e2094055"
+    },
+    {
+      "id": "u80s",
+      "offset": 1576960,
+      "bytes": 32768,
+      "crc32": "224b8552"
+    },
+    {
+      "id": "vaporwaves",
+      "offset": 1609728,
+      "bytes": 32768,
+      "crc32": "7cbc6227"
+    },
+    {
+      "id": "xmasinfrisko",
+      "offset": 1642496,
+      "bytes": 32768,
+      "crc32": "b8aee147"
+    }
+  ]
+}

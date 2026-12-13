@@ -1,0 +1,716 @@
+[
+  {
+    "id": "groovesalad",
+    "primary": [
+      18,
+      48,
+      13
+    ],
+    "secondary": [
+      21,
+      48,
+      18
+    ],
+    "source": "groovesalad.png"
+  },
+  {
+    "id": "dronezone",
+    "primary": [
+      21,
+      31,
+      48
+    ],
+    "secondary": [
+      34,
+      41,
+      48
+    ],
+    "source": "dronezone.png"
+  },
+  {
+    "id": "secretagent",
+    "primary": [
+      48,
+      8,
+      9
+    ],
+    "secondary": [
+      48,
+      13,
+      13
+    ],
+    "source": "secretagent.png"
+  },
+  {
+    "id": "deepspaceone",
+    "primary": [
+      0,
+      29,
+      48
+    ],
+    "secondary": [
+      10,
+      6,
+      48
+    ],
+    "source": "deepspaceone.png"
+  },
+  {
+    "id": "beatblender",
+    "primary": [
+      48,
+      23,
+      41
+    ],
+    "secondary": [
+      48,
+      26,
+      40
+    ],
+    "source": "beatblender.png"
+  },
+  {
+    "id": "brfm",
+    "primary": [
+      48,
+      34,
+      26
+    ],
+    "secondary": [
+      48,
+      30,
+      22
+    ],
+    "source": "brfm.jpg"
+  },
+  {
+    "id": "bootliquor",
+    "primary": [
+      48,
+      9,
+      4
+    ],
+    "secondary": [
+      48,
+      24,
+      15
+    ],
+    "source": "bootliquor.png"
+  },
+  {
+    "id": "bossa",
+    "primary": [
+      48,
+      27,
+      17
+    ],
+    "secondary": [
+      16,
+      43,
+      48
+    ],
+    "source": "bossa.jpg"
+  },
+  {
+    "id": "chillits",
+    "primary": [
+      48,
+      12,
+      20
+    ],
+    "secondary": [
+      34,
+      47,
+      48
+    ],
+    "source": "chillits.png"
+  },
+  {
+    "id": "christmas",
+    "primary": [
+      48,
+      14,
+      20
+    ],
+    "secondary": [
+      20,
+      34,
+      48
+    ],
+    "source": "christmas.png"
+  },
+  {
+    "id": "xmasrocks",
+    "primary": [
+      48,
+      6,
+      7
+    ],
+    "secondary": [
+      48,
+      17,
+      17
+    ],
+    "source": "xmasrocks.png"
+  },
+  {
+    "id": "cliqhop",
+    "primary": [
+      48,
+      27,
+      6
+    ],
+    "secondary": [
+      35,
+      48,
+      16
+    ],
+    "source": "cliqhop.png"
+  },
+  {
+    "id": "covers",
+    "primary": [
+      48,
+      35,
+      30
+    ],
+    "secondary": [
+      48,
+      35,
+      30
+    ],
+    "source": "covers.png"
+  },
+  {
+    "id": "darkzone",
+    "primary": [
+      48,
+      42,
+      23
+    ],
+    "secondary": [
+      48,
+      43,
+      31
+    ],
+    "source": "darkzone.jpg"
+  },
+  {
+    "id": "defcon",
+    "primary": [
+      3,
+      41,
+      48
+    ],
+    "secondary": [
+      48,
+      6,
+      29
+    ],
+    "source": "defcon.png"
+  },
+  {
+    "id": "deptstore",
+    "primary": [
+      48,
+      12,
+      6
+    ],
+    "secondary": [
+      48,
+      21,
+      10
+    ],
+    "source": "deptstore.png"
+  },
+  {
+    "id": "digitalis",
+    "primary": [
+      21,
+      5,
+      48
+    ],
+    "secondary": [
+      48,
+      42,
+      22
+    ],
+    "source": "digitalis.png"
+  },
+  {
+    "id": "doomed",
+    "primary": [
+      44,
+      45,
+      48
+    ],
+    "secondary": [
+      45,
+      46,
+      48
+    ],
+    "source": "doomed.png"
+  },
+  {
+    "id": "dz2",
+    "primary": [
+      21,
+      31,
+      48
+    ],
+    "secondary": [
+      30,
+      39,
+      48
+    ],
+    "source": "dz2.png"
+  },
+  {
+    "id": "dubstep",
+    "primary": [
+      18,
+      11,
+      48
+    ],
+    "secondary": [
+      13,
+      4,
+      48
+    ],
+    "source": "dubstep.png"
+  },
+  {
+    "id": "fluid",
+    "primary": [
+      39,
+      45,
+      48
+    ],
+    "secondary": [
+      39,
+      45,
+      48
+    ],
+    "source": "fluid.jpg"
+  },
+  {
+    "id": "folkfwd",
+    "primary": [
+      33,
+      44,
+      48
+    ],
+    "secondary": [
+      48,
+      35,
+      30
+    ],
+    "source": "folkfwd.png"
+  },
+  {
+    "id": "groovesalad2",
+    "primary": [
+      29,
+      48,
+      23
+    ],
+    "secondary": [
+      24,
+      48,
+      22
+    ],
+    "source": "groovesalad2.png"
+  },
+  {
+    "id": "gsclassic",
+    "primary": [
+      24,
+      48,
+      23
+    ],
+    "secondary": [
+      24,
+      48,
+      22
+    ],
+    "source": "gsclassic.jpg"
+  },
+  {
+    "id": "reggae",
+    "primary": [
+      48,
+      12,
+      11
+    ],
+    "secondary": [
+      25,
+      48,
+      47
+    ],
+    "source": "reggae.png"
+  },
+  {
+    "id": "illstreet",
+    "primary": [
+      18,
+      47,
+      48
+    ],
+    "secondary": [
+      22,
+      38,
+      48
+    ],
+    "source": "illstreet.jpg"
+  },
+  {
+    "id": "insound",
+    "primary": [
+      48,
+      22,
+      8
+    ],
+    "secondary": [
+      48,
+      37,
+      17
+    ],
+    "source": "insound.jpg"
+  },
+  {
+    "id": "indiepop",
+    "primary": [
+      11,
+      4,
+      48
+    ],
+    "secondary": [
+      28,
+      28,
+      48
+    ],
+    "source": "indiepop.png"
+  },
+  {
+    "id": "jollysoul",
+    "primary": [
+      48,
+      6,
+      7
+    ],
+    "secondary": [
+      48,
+      20,
+      22
+    ],
+    "source": "jollysoul.png"
+  },
+  {
+    "id": "seventies",
+    "primary": [
+      17,
+      22,
+      48
+    ],
+    "secondary": [
+      7,
+      7,
+      48
+    ],
+    "source": "seventies.jpg"
+  },
+  {
+    "id": "lush",
+    "primary": [
+      48,
+      31,
+      7
+    ],
+    "secondary": [
+      48,
+      32,
+      35
+    ],
+    "source": "lush.png"
+  },
+  {
+    "id": "metal",
+    "primary": [
+      48,
+      4,
+      5
+    ],
+    "secondary": [
+      48,
+      28,
+      30
+    ],
+    "source": "metal.png"
+  },
+  {
+    "id": "missioncontrol",
+    "primary": [
+      37,
+      43,
+      48
+    ],
+    "secondary": [
+      48,
+      46,
+      45
+    ],
+    "source": "missioncontrol.png"
+  },
+  {
+    "id": "n5md",
+    "primary": [
+      48,
+      48,
+      48
+    ],
+    "secondary": [
+      48,
+      48,
+      48
+    ],
+    "source": "n5md.png"
+  },
+  {
+    "id": "poptron",
+    "primary": [
+      0,
+      29,
+      48
+    ],
+    "secondary": [
+      0,
+      48,
+      48
+    ],
+    "source": "poptron.png"
+  },
+  {
+    "id": "7soul",
+    "primary": [
+      48,
+      36,
+      11
+    ],
+    "secondary": [
+      48,
+      38,
+      19
+    ],
+    "source": "7soul.png"
+  },
+  {
+    "id": "sf1033",
+    "primary": [
+      1,
+      48,
+      14
+    ],
+    "secondary": [
+      0,
+      48,
+      17
+    ],
+    "source": "sf1033.png"
+  },
+  {
+    "id": "sfinsf",
+    "primary": [
+      48,
+      20,
+      18
+    ],
+    "secondary": [
+      43,
+      44,
+      48
+    ],
+    "source": "sfinsf.jpg"
+  },
+  {
+    "id": "scanner",
+    "primary": [
+      1,
+      48,
+      14
+    ],
+    "secondary": [
+      0,
+      48,
+      17
+    ],
+    "source": "scanner.png"
+  },
+  {
+    "id": "live",
+    "primary": [
+      48,
+      35,
+      36
+    ],
+    "secondary": [
+      48,
+      45,
+      42
+    ],
+    "source": "live.png"
+  },
+  {
+    "id": "specials",
+    "primary": [
+      48,
+      36,
+      24
+    ],
+    "secondary": [
+      48,
+      40,
+      38
+    ],
+    "source": "specials.png"
+  },
+  {
+    "id": "sonicuniverse",
+    "primary": [
+      48,
+      29,
+      17
+    ],
+    "secondary": [
+      48,
+      35,
+      29
+    ],
+    "source": "sonicuniverse.png"
+  },
+  {
+    "id": "spacestation",
+    "primary": [
+      48,
+      41,
+      36
+    ],
+    "secondary": [
+      48,
+      40,
+      35
+    ],
+    "source": "spacestation.png"
+  },
+  {
+    "id": "suburbsofgoa",
+    "primary": [
+      48,
+      36,
+      18
+    ],
+    "secondary": [
+      48,
+      3,
+      27
+    ],
+    "source": "suburbsofgoa.png"
+  },
+  {
+    "id": "synphaera",
+    "primary": [
+      13,
+      36,
+      48
+    ],
+    "secondary": [
+      33,
+      38,
+      48
+    ],
+    "source": "synphaera.jpg"
+  },
+  {
+    "id": "thistle",
+    "primary": [
+      43,
+      48,
+      29
+    ],
+    "secondary": [
+      43,
+      48,
+      29
+    ],
+    "source": "thistle.jpg"
+  },
+  {
+    "id": "tikitime",
+    "primary": [
+      48,
+      13,
+      8
+    ],
+    "secondary": [
+      48,
+      24,
+      20
+    ],
+    "source": "tikitime.jpg"
+  },
+  {
+    "id": "thetrip",
+    "primary": [
+      32,
+      48,
+      36
+    ],
+    "secondary": [
+      41,
+      48,
+      31
+    ],
+    "source": "thetrip.jpg"
+  },
+  {
+    "id": "u80s",
+    "primary": [
+      48,
+      18,
+      43
+    ],
+    "secondary": [
+      48,
+      11,
+      29
+    ],
+    "source": "u80s.png"
+  },
+  {
+    "id": "vaporwaves",
+    "primary": [
+      46,
+      1,
+      48
+    ],
+    "secondary": [
+      48,
+      40,
+      4
+    ],
+    "source": "vaporwaves.png"
+  },
+  {
+    "id": "xmasinfrisko",
+    "primary": [
+      22,
+      36,
+      48
+    ],
+    "secondary": [
+      48,
+      35,
+      22
+    ],
+    "source": "xmasinfrisko.jpg"
+  }
+]

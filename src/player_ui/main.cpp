@@ -6,10 +6,8 @@
 #include "StationArtwork.h"
 #include "PlayerProtocol.h"
 #include "DetentEncoder.h"
-#include "EncoderTrace.h"
 #include "EncoderEvents.h"
 #include "VolumeAcceleration.h"
-#include "ExternalFlashProbe.h"
 #include "UiFields.h"
 #include "StationDescriptions.generated.h"
 #include "KnobLeds.h"
@@ -17,17 +15,8 @@
 #ifdef SOMAPLAYER_DISPLAY_BOOTLOADER
 #include "FirmwareUpdate.h"
 #endif
-#ifdef SOMAPLAYER_DISPLAY_BENCH
-#include "DisplayBench.h"
-extern "C" { volatile DisplayBenchResults displayBenchResults = {}; }
-#endif
-#ifdef SOMAPLAYER_RENDER_CHECK
-#include "UiRenderCheck.h"
-extern "C" { volatile UiRenderCheckResult uiRenderCheckResult = {}; }
-#endif
 
 using namespace player;
-extern "C" { volatile EncoderTrace encoderTrace = {}; }
 extern "C" { volatile uint32_t encoderQueueDropped = 0; }
 namespace {
 constexpr uint16_t kBg = 0x1082, kAmber = 0xED28, kWhite = 0xEF5D, kDim = 0x8410;
@@ -54,7 +43,6 @@ UiControls controls;
 DetentEncoder encoder;
 EncoderEvents encoderEvents;
 VolumeAcceleration volumeAcceleration;
-uint8_t tracePrevious = 3;
 int currentStation = kStartupStation;
 char playbackStatus[20] = "starting";
 bool wifiConnected = false, haveState = false, connected = false;
@@ -81,16 +69,7 @@ uint8_t encoderState() {
 void encoderChanged() {
   const uint8_t state = encoderState();
   const int8_t detent = encoder.update(state);
-  const uint8_t changed = tracePrevious ^ state;
-  tracePrevious = state;
-  const uint32_t count = encoderTrace.count;
-  auto &event = encoderTrace.events[count % 256];
   const uint32_t timestamp = micros();
-  event.micros = timestamp; event.state = state; event.detent = detent; event.changed = changed;
-  if (changed == 3) ++encoderTrace.invalid;
-  if (detent > 0) ++encoderTrace.positive;
-  if (detent < 0) ++encoderTrace.negative;
-  __DMB(); encoderTrace.count = count + 1;
   if (detent && !encoderEvents.push({timestamp, detent})) ++encoderQueueDropped;
 }
 uint32_t nextId() { if (++sequence == 0) ++sequence; return sequence; }
@@ -178,45 +157,13 @@ void receive() {
 
 // The bundled GFX font is ASCII. Preserve UTF-8 on UART, show one '?' per
 // unsupported codepoint rather than rendering each UTF-8 byte as a glyph.
-void asciiText(const char *source, char *out, size_t size) {
-  size_t used = 0;
-  for (size_t i = 0; source[i] && used + 1 < size; ++i) {
-    const uint8_t c = source[i];
-    if (c >= 32 && c < 127) out[used++] = c;
-    else if (c < 128) out[used++] = ' ';
-    else if ((c & 0xC0) != 0x80) out[used++] = '?';
-  }
-  out[used] = 0;
-}
 void label(int x, int y, const char *text, uint8_t size = 2, uint16_t color = kWhite,
            uint16_t background = kBg) {
-#if SOMAPLAYER_UI_FONTS
   fields.label(x, y, text, size, color, background);
-#else
-  screen.setTextSize(size); screen.setTextColor(color, background); screen.setCursor(x, y); screen.print(text);
-#endif
 }
 void wrapped(int x, int y, const char *source, unsigned columns, unsigned rows, uint8_t size,
              uint16_t color = kWhite, uint16_t background = kBg) {
-#if SOMAPLAYER_UI_FONTS
   fields.wrapped(x, y, std::min(int(screen.width()) - x, int(columns * 6 * size)), source, rows, size, color, background);
-#else
-  char text[128]; asciiText(source, text, sizeof(text));
-  size_t at = 0, total = strlen(text);
-  for (unsigned row = 0; row < rows && at < total; ++row) {
-    char line[64]; size_t count = total - at;
-    if (count > columns) count = columns;
-    if (at + count < total && row + 1 < rows) {
-      size_t split = count;
-      while (split && text[at + split] != ' ') --split;
-      if (split) count = split;
-    }
-    memcpy(line, text + at, count); line[count] = 0;
-    if (row + 1 == rows && at + count < total && count >= 3) memcpy(line + count - 3, "...", 3);
-    label(x, y + row * (8 * size + 3), line, size, color, background);
-    at += count; while (text[at] == ' ') ++at;
-  }
-#endif
 }
 bool isStale(const DisplayTrack &track) {
   return !strcmp(track.status, "stale") ||
@@ -224,9 +171,9 @@ bool isStale(const DisplayTrack &track) {
 }
 
 void field(Field id, int x, int y, int w, int h, const char *text,
-           unsigned columns, unsigned rows = 1, uint8_t size = 2,
+           unsigned rows = 1,
            uint16_t color = kWhite, uint16_t background = kBg) {
-  fields.text(id, x, y, w, h, text, columns, rows, size, color, background);
+  fields.text(id, x, y, w, h, text, rows, color, background);
 }
 void drawCover(int station, int x, int y, uint8_t step = 1) {
   if (paintedVolumePopup) return;
@@ -235,7 +182,6 @@ void drawCover(int station, int x, int y, uint8_t step = 1) {
   if (art) screen.blitRgb565(x, y, 128, 128, art, step);
   else fields.placeholder(x, y, 128 / step, kAmber, kBg);
   paintedCover = station;
-  ++uiRenderStats.covers;
 }
 void newLayout() {
   fields.invalidate(); paintedCover = paintedVolume = -2;
@@ -243,12 +189,11 @@ void newLayout() {
   paintedVolumePopup = false;
   paintedCountdown = -1;
   paintedWifiSignal = -2;
-  ++uiRenderStats.layouts;
 }
 void drawTrackFields(bool tuning, const char *title, const char *artist,
                      bool hasTrack, bool stale) {
   const Field titleId = tuning ? Field::TuningTitle : Field::Title;
-  const int titleHeight = fields.textHeight(titleId, title, 316, typography::kBodyHeight, 26, 2, 2);
+  const int titleHeight = fields.textHeight(titleId, title, 316, typography::kBodyHeight, 2);
   const int savedHeight = typography::kBodyHeight - titleHeight;
   const int artistY = typography::kListenArtistY - savedHeight;
   const int staleY = typography::kListenStaleY - savedHeight;
@@ -262,16 +207,14 @@ void drawTrackFields(bool tuning, const char *title, const char *artist,
     screen.fillRect(152, staleY + 8, 316, typography::kListenStaleY - staleY, kBg);
     paintedTrackTitleHeight = titleHeight;
   }
-  field(titleId, 152, typography::kListenTitleY, 316, titleHeight, title, 26, 2, 2, hasTrack ? kWhite : kDim);
-  field(tuning ? Field::TuningArtist : Field::Artist, 152, artistY, 316, typography::kBodyHeight,
-        artist, 26, 2, 2, kDim);
-  field(tuning ? Field::TuningStale : Field::Stale, 152, staleY, 316, 8,
-        stale ? "Last known track info" : "", 52, 1, 1, kAmber);
+  field(titleId, 152, typography::kListenTitleY, 316, titleHeight, title, 2, hasTrack ? kWhite : kDim);
+  field(tuning ? Field::TuningArtist : Field::Artist, 152, artistY, 316, typography::kBodyHeight, artist, 2, kDim);
+  field(tuning ? Field::TuningStale : Field::Stale, 152, staleY, 316, 8, stale ? "Last known track info" : "", 1, kAmber);
 }
 void drawTuningSelection() {
   char counter[16];
   snprintf(counter, sizeof(counter), "%02d / %02d", controls.candidate + 1, kStationCount);
-  field(Field::Counter, 320, 10, 108, typography::kHeaderHeight, counter, 9, 1, 2, kBlack, kAmber);
+  field(Field::Counter, 320, 10, 108, typography::kHeaderHeight, counter, 1, kBlack, kAmber);
   drawCover(controls.candidate, 16, 56);
 }
 void drawWifiSignal() {
@@ -298,14 +241,13 @@ void drawTuningFrame() {
   screen.drawFastHLine(0, 35, 480, kBlack);
   screen.drawFastHLine(0, 42, 480, kBlack);
   screen.drawFastHLine(16, 287, 448, kAmber);
-  field(Field::Footer, 16, 296, 448, typography::kFooterHeight, "TURN Browse          PRESS Confirm", 37);
+  field(Field::Footer, 16, 296, 448, typography::kFooterHeight, "TURN Browse          PRESS Confirm");
   drawTuningSelection();
 }
 
 void drawTuningInfo() {
-  field(Field::TuningStation, 152, 50, 316, typography::kHeaderHeight, kStations[controls.candidate].name, 26);
-  field(Field::TuningDescription, 16, typography::kDescriptionY, 448, typography::kDescriptionHeight,
-        kStationDescriptions[controls.candidate], 37, 3, 2, kDescription);
+  field(Field::TuningStation, 152, 50, 316, typography::kHeaderHeight, kStations[controls.candidate].name);
+  field(Field::TuningDescription, 16, typography::kDescriptionY, 448, typography::kDescriptionHeight, kStationDescriptions[controls.candidate], 3, kDescription);
   const auto &track = trackCache[controls.candidate];
   const bool hasTrack = track.title[0] || track.artist[0];
   const char *title = hasTrack ? (track.title[0] ? track.title : "Title unavailable") :
@@ -327,10 +269,8 @@ const char *statusLabel() {
 }
 void drawInfo() {
   if (connected && controls.tuning) { drawTuningInfo(); return; }
-  field(Field::Status, 156, 12, 154, typography::kHeaderHeight, connected ? statusLabel() : "", 14, 1, 2, kAmber);
-  field(Field::Station, 152, 50, 316, typography::kHeaderHeight,
-        connected ? kStations[currentStation].name : haveState ? "Player link lost" : "Starting radio...",
-        26, 1, 2, connected ? kWhite : kAmber);
+  field(Field::Status, 156, 12, 154, typography::kHeaderHeight, connected ? statusLabel() : "", 1, kAmber);
+  field(Field::Station, 152, 50, 316, typography::kHeaderHeight, connected ? kStations[currentStation].name : haveState ? "Player link lost" : "Starting radio...", 1, connected ? kWhite : kAmber);
   const auto &track = trackCache[currentStation];
   const bool hasTrack = track.title[0] || track.artist[0];
   const char *title = !connected ? "Waiting for ESP32 connection" :
@@ -340,18 +280,16 @@ void drawInfo() {
       hasTrack ? (track.artist[0] ? track.artist : "Artist unavailable") : "";
   if (!(connected && volumeEmphasis)) {
     drawTrackFields(false, title, artist, connected && hasTrack, connected && hasTrack && isStale(track));
-    field(Field::Description, 16, typography::kDescriptionY, 448, typography::kDescriptionHeight,
-          connected || haveState ? kStationDescriptions[currentStation] : "", 37, 3, 2, kDescription);
+    field(Field::Description, 16, typography::kDescriptionY, 448, typography::kDescriptionHeight, connected || haveState ? kStationDescriptions[currentStation] : "", 3, kDescription);
   }
-  field(Field::Footer, 26, 296, 438, typography::kFooterHeight,
-        connected ? "TURN Volume     PRESS Tune" : "Waiting for player connection", 36);
+  field(Field::Footer, 26, 296, 438, typography::kFooterHeight, connected ? "TURN Volume     PRESS Tune" : "Waiting for player connection");
 }
 void drawVolume() {
   if (controls.tuning) return;
   const int volume = connected ? controls.desiredVolume : -1;
   char text[20] = {};
   if (connected) snprintf(text, sizeof(text), volume ? "VOL %d%%" : "MUTED", volume);
-  field(Field::Volume, 314, 12, 114, typography::kHeaderHeight, text, 9, 1, 2, volumeEmphasis ? kAmber : kWhite);
+  field(Field::Volume, 314, 12, 114, typography::kHeaderHeight, text, 1, volumeEmphasis ? kAmber : kWhite);
   if (!connected || !volumeEmphasis) return;
   if (!paintedVolumePopup) {
     screen.fillRect(kPopupX - kPopupGutter, kPopupY - kPopupGutter,
@@ -373,12 +311,12 @@ void drawVolume() {
     if (paintedVolume == -2 || (paintedVolume < 0) != (volume < 0)) {
       screen.fillRect(x, kPopupY + 52, 14, 16, 0x39C7);
       if (newWidth) screen.fillRect(x, kPopupY + 52, newWidth, 16, kAmber);
-      ++uiRenderStats.bars;
+
     } else if (newWidth != oldWidth) {
       // Patch just the changing edge; never blank the existing filled section.
       if (newWidth > oldWidth) screen.fillRect(x + oldWidth, kPopupY + 52, newWidth - oldWidth, 16, kAmber);
       else screen.fillRect(x + newWidth, kPopupY + 52, oldWidth - newWidth, 16, 0x39C7);
-      ++uiRenderStats.bars;
+
     }
   }
   paintedVolume = volume;
@@ -444,156 +382,11 @@ void render() {
   fullDirty = infoDirty = volumeDirty = false;
   tuningSelectionDirty = false;
 }
-#ifdef SOMAPLAYER_DISPLAY_BENCH
-template <typename Draw> void measure(unsigned backend, unsigned metric, Draw draw) {
-  auto &result = displayBenchResults.backends[backend].metrics[metric];
-  result.minCycles = UINT32_MAX; result.maxCycles = result.totalCycles = 0;
-  draw();  // Warm flash/code paths; exclude one-time effects from timed trials.
-  for (uint32_t trial = 0; trial < displayBenchResults.repeats; ++trial) {
-    __DSB(); const uint32_t start = DWT->CYCCNT;
-    draw();
-    __DSB(); const uint32_t elapsed = DWT->CYCCNT - start;
-    if (elapsed < result.minCycles) result.minCycles = elapsed;
-    if (elapsed > result.maxCycles) result.maxCycles = elapsed;
-    result.totalCycles += elapsed;
-  }
-}
-void runDisplayBench() {
-  displayBenchResults.magic = 0x53504442;  // SPDB
-  displayBenchResults.version = 1; displayBenchResults.status = 1;
-  displayBenchResults.reserved = 1;  // FSMC opaque-glyph batching enabled.
-  displayBenchResults.hclk = HAL_RCC_GetHCLKFreq(); displayBenchResults.repeats = 5;
-  const uint32_t startMs = millis();
-  CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
-  DWT->CYCCNT = 0; DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
-  __DSB();
-  const uint32_t startCycles = DWT->CYCCNT;
-  delay(1);
-  if (DWT->CYCCNT == startCycles) { displayBenchResults.status = 3; return; }
-  connected = haveState = wifiConnected = true;
-  currentStation = 0; controls.candidate = 1; controls.desiredVolume = 42;
-  copyText(playbackStatus, "playing");
-  copyText(trackCache[0].title, "Juno (Stoned By Klangstein)");
-  copyText(trackCache[0].artist, "Thomas Lemmer With Setsuna");
-  copyText(trackCache[1].title, "Isotope"); copyText(trackCache[1].artist, "Sam Rosenthal");
-  for (auto &track : trackCache) { copyText(track.status, "fresh"); track.receivedAt = millis(); }
-  for (unsigned backend = 0; backend < 2; ++backend) {
-    volumeEmphasis = false;
-    displayBenchResults.stage = 100 + backend;
-    displayBenchResults.backends[backend].panelId = screen.begin(
-        backend == 0 ? ParallelDisplay::Backend::Gpio : ParallelDisplay::Backend::Fsmc);
-    displayBenchResults.backends[backend].ready = screen.ready();
-    if (!screen.ready()) { displayBenchResults.status = 3; return; }
-    displayBenchResults.stage = backend * 8 + 1;
-    measure(backend, 0, [] { screen.fillScreen(kBg); });
-    displayBenchResults.stage++;
-    measure(backend, 1, [] { screen.blitRgb565(16, 56, 128, 128, stationArtwork(kStations[0].id)); });
-    displayBenchResults.stage++;
-    measure(backend, 2, [] { screen.blitRgb565(216, 56, 128, 128, stationArtwork(kStations[1].id), 2); });
-    displayBenchResults.stage++;
-    measure(backend, 3, [] {
-      label(16, 40, "SomaPlayer", 3);
-      wrapped(152, 98, "Juno (Stoned By Klangstein)", 26, 2, 2);
-      wrapped(152, 140, "Thomas Lemmer With Setsuna", 26, 2, 2, kDim);
-    });
-    controls.tuning = false;
-    displayBenchResults.stage++;
-    measure(backend, 4, [] { drawListeningFrame(); drawInfo(); drawVolume(); });
-    controls.tuning = true;
-    displayBenchResults.stage++;
-    measure(backend, 5, [] { drawTuningFrame(); drawTuningInfo(); });
-    displayBenchResults.stage++;
-    controls.candidate = 1;
-    measure(backend, 6, [] {
-      controls.candidate = (controls.candidate + 1) % kStationCount;
-      drawTuningSelection(); drawTuningInfo();
-    });
-    controls.tuning = false;
-    displayBenchResults.stage++;
-    volumeEmphasis = true;
-    measure(backend, 7, [] {
-      controls.desiredVolume = controls.desiredVolume == 42 ? 44 : 42;
-      drawVolume();
-    });
-  }
-  displayBenchResults.elapsedMs = millis() - startMs;
-  displayBenchResults.status = 2; __DSB();
-  screen.fillScreen(kBg); label(16, 12, "GPIO / FSMC: microseconds", 2, kAmber);
-  const char *names[] = {"Fill", "Cover128", "Cover64", "Text", "Listening", "Tuning full", "Tuning part", "Volume"};
-  for (unsigned metric = 0; metric < 8; ++metric) {
-    char text[64];
-    const uint32_t divisor = displayBenchResults.hclk / 1000000;
-    const auto gpio = displayBenchResults.backends[0].metrics[metric].minCycles / divisor;
-    const auto fsmc = displayBenchResults.backends[1].metrics[metric].minCycles / divisor;
-    snprintf(text, sizeof(text), "%s: %lu / %lu", names[metric], (unsigned long)gpio, (unsigned long)fsmc);
-    label(16, 58 + metric * 26, text, 2);
-  }
-  label(16, 300, "Results in RAM. Restore btt_player after reading.", 1, kAmber);
-}
-#endif
-
-#ifdef SOMAPLAYER_RENDER_CHECK
-void runUiRenderCheck() {
-  uiRenderCheckResult.magic = 0x53555243;
-  uiRenderCheckResult.version = 1; uiRenderCheckResult.status = 1;
-  connected = haveState = wifiConnected = true;
-  controls.tuning = false; controls.desiredVolume = 42; volumeEmphasis = false;
-  currentStation = 0; copyText(playbackStatus, "playing");
-  copyText(trackCache[0].title, "Long title before replacement with more words");
-  copyText(trackCache[0].artist, "Original artist");
-  fullDirty = true; lastRender = millis() - 40; render();
-  const auto fieldMask = [](Field field) { return 1U << unsigned(field); };
-  auto check = [&](unsigned index, uint32_t expected, uint32_t covers, uint32_t bars, auto action) {
-    uint32_t previous[unsigned(Field::Count)];
-    for (unsigned i = 0; i < unsigned(Field::Count); ++i) previous[i] = uiRenderStats.fields[i];
-    const uint32_t oldBlits = uiRenderStats.fieldBlits, oldLayouts = uiRenderStats.layouts;
-    const uint32_t oldCovers = uiRenderStats.covers, oldBars = uiRenderStats.bars, oldPixels = uiRenderStats.fieldPixels;
-    action();
-    auto &step = uiRenderCheckResult.steps[index];
-    uint32_t mask = 0;
-    for (unsigned i = 0; i < unsigned(Field::Count); ++i) if (previous[i] != uiRenderStats.fields[i]) mask |= 1U << i;
-    step.mask = mask; step.blits = uiRenderStats.fieldBlits - oldBlits;
-    step.layouts = uiRenderStats.layouts - oldLayouts; step.covers = uiRenderStats.covers - oldCovers;
-    step.bars = uiRenderStats.bars - oldBars; step.pixels = uiRenderStats.fieldPixels - oldPixels;
-    if (mask != expected || step.blits != uint32_t(__builtin_popcount(expected)) ||
-        step.layouts || step.covers != covers || step.bars != bars) uiRenderCheckResult.failedMask |= 1U << index;
-    uiRenderCheckResult.completed = index + 1;
-  };
-  check(0, 0, 0, 0, [] { drawInfo(); drawVolume(); drawCover(currentStation, 16, 56); });
-  check(1, fieldMask(Field::Artist), 0, 0, [] { copyText(trackCache[0].artist, "Updated artist"); drawInfo(); });
-  check(2, fieldMask(Field::Status), 0, 0, [] { copyText(playbackStatus, "connecting"); drawInfo(); });
-  check(3, fieldMask(Field::Status), 0, 0, [] { copyText(playbackStatus, "playing"); drawInfo(); });
-  check(4, fieldMask(Field::Volume), 0, 0, [] { controls.desiredVolume = 43; drawVolume(); });
-  check(5, fieldMask(Field::Volume), 0, 0, [] { controls.desiredVolume = 44; drawVolume(); });
-  check(6, fieldMask(Field::Volume), 0, 25, [] { volumeEmphasis = true; drawVolume(); });
-  volumeEmphasis = false; volumeDirty = true; lastRender = millis() - 40; render();
-  check(7, fieldMask(Field::Title) | fieldMask(Field::Artist) | fieldMask(Field::Stale), 0, 0,
-        [] { copyText(trackCache[0].title, "Hi"); drawInfo(); });
-  copyText(trackCache[1].title, "Another station title"); copyText(trackCache[1].artist, "Another artist");
-  check(8, fieldMask(Field::Station) | fieldMask(Field::Title) | fieldMask(Field::Artist) |
-           fieldMask(Field::Description), 1, 0, [] {
-    currentStation = 1; fullDirty = true; lastRender = millis() - 40; render();
-  });
-  controls.tuning = true; controls.candidate = 1; fullDirty = true; lastRender = millis() - 40; render();
-  check(9, fieldMask(Field::TuningArtist), 0, 0, [] { copyText(trackCache[1].artist, "Updated preview artist"); drawTuningInfo(); });
-  copyText(trackCache[2].title, "Candidate song"); copyText(trackCache[2].artist, "Candidate artist");
-  check(10, fieldMask(Field::Counter) |
-            fieldMask(Field::TuningStation) | fieldMask(Field::TuningTitle) | fieldMask(Field::TuningArtist) |
-            fieldMask(Field::TuningDescription), 1, 0, [] {
-    controls.candidate = 2; tuningSelectionDirty = true; lastRender = millis() - 40; render();
-  });
-  check(11, 0, 0, 0, [] { drawTuningSelection(); drawTuningInfo(); });
-  check(12, 0, 0, 0, [] { currentStation = 3; drawTuningInfo(); });
-  check(13, fieldMask(Field::TuningStale), 0, 0, [] { copyText(trackCache[2].status, "stale"); drawTuningInfo(); });
-  __DSB(); uiRenderCheckResult.status = uiRenderCheckResult.failedMask ? 3 : 2;
-}
-#endif
 
 void handleEncoder() {
   EncoderEvent event;
   for (unsigned count = 0; count < EncoderEvents::kCapacity && encoderEvents.pop(event); ++count) {
     if (!connected) { volumeAcceleration.reset(); continue; }
-    encoderTrace.appliedNet += event.detent;
     const int direction = event.detent * SOMAPLAYER_ENCODER_DIRECTION;
     controls.turnDetent(direction, event.micros, millis(), volumeAcceleration);
     if (controls.tuning) { previewId = 0; previewStation = -1; tuningSelectionDirty = true; }
@@ -636,33 +429,16 @@ void setup() {
   for (uint32_t pin : {PC6, PC7, PD13}) { digitalWrite(pin, LOW); pinMode(pin, OUTPUT); }
   for (uint32_t pin : {PA4, PB6, PE6}) { digitalWrite(pin, HIGH); pinMode(pin, OUTPUT); }
   delay(10);  // Let pull-ups/encoder-enable settle before sampling input state.
-  tracePrevious = encoderState();
-  encoder.reset(tracePrevious, SOMAPLAYER_ENCODER_DETENT_STATE);
-  encoderTrace.magic = 0x53454E43; encoderTrace.version = 1;
-  encoderTrace.restingState = SOMAPLAYER_ENCODER_DETENT_STATE;
+  encoder.reset(encoderState(), SOMAPLAYER_ENCODER_DETENT_STATE);
   attachInterrupt(digitalPinToInterrupt(PA8), encoderChanged, CHANGE);
   attachInterrupt(digitalPinToInterrupt(PC9), encoderChanged, CHANGE);
   link.begin(115200); screen.setTextWrap(false);
   knobLeds.begin();
-  probeExternalFlash();
   beginStationArtwork();
-#ifdef SOMAPLAYER_DISPLAY_BENCH
-  runDisplayBench();
-  return;
-#endif
   screen.begin();
-#ifdef SOMAPLAYER_RENDER_CHECK
-  runUiRenderCheck();
-  return;
-#endif
   simple("cancel_preview"); simple("get_state"); render();
 }
 void loop() {
-#if defined(SOMAPLAYER_DISPLAY_BENCH) || defined(SOMAPLAYER_RENDER_CHECK)
-  knobLeds.update(millis());
-  delay(100);
-  return;
-#endif
   receive();
   if (connected && millis() - lastState >= 6000) {
     connected = false; controls.tuning = false; previewId = 0;

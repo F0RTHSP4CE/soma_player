@@ -4,25 +4,17 @@ A standalone SomaFM internet radio player using an ESP32-S3 for networking/playb
 
 Controls use one push encoder: turn for volume, press to browse stations, then press to confirm. The touchscreen is unused. Configure Wi-Fi over the ESP32 USB serial port at 115200 baud by typing `wifi`; successful credentials are saved on the ESP32.
 
-The default firmware is now the integrated `s3_player`, paired with `btt_player`
-on the display. It includes I²S playback, encoder controls, all 51 SomaFM stations, locally stored
-station covers, and title/artist metadata for both the playing and highlighted
-stations. Covers are installed in the display’s onboard 8 MiB SPI flash. Both
-builds pass; artwork installation was verified by complete readback, and all 51
-streams passed a host MP3 decode check. Prior DAC playback and UART diagnostics
-were user-confirmed.
+The default firmware is `s3_player`, paired with `btt_player` on the display.
+It supports all 51 SomaFM stations, locally stored covers, and title/artist metadata
+for the playing and highlighted stations.
 
-- [Update both boards through ESP32 USB; initial bootloader installation](docs/display-updates.md)
-- [Display performance: FSMC driver and measured results](docs/display-performance.md)
-- [Antialiased display fonts, previews and classic-font rollback](docs/ui-fonts.md)
-- [Flash and use the integrated player](docs/integrated-player.md)
-- [Set up Wi-Fi through USB serial](docs/integrated-player.md#usb-wi-fi-setup)
-- [Current hardware architecture and serial link](docs/hardware-architecture.md)
-- [Bring up the BTT screen and UART link with ST-Link](docs/btt-ui-poc.md)
-- [Build and wire the ESP32-S3 I²S DAC playback POC](docs/s3-i2s-poc.md)
-- [Build and wire the ESP32-S3 PWM playback POC](docs/s3-pwm-poc.md)
-- [Earlier ESP32-32E analog playback POC](docs/analog-poc.md) — incompatible with ESP32-S3
-- [Initial feasibility investigation](docs/initial-investigation.md)
-- [Encoder-only UI designs and screen inventory](docs/design/README.md)
-- [Printable vintage radio enclosure concept](docs/design/enclosure/README.md)
+- [Build, flash and use the player](docs/integrated-player.md)
+- [Hardware wiring](docs/hardware-architecture.md)
+- [Display installation, updates and recovery](docs/display-updates.md)
+- [Display driver](docs/display-performance.md)
+- [Fonts and screen references](docs/ui-fonts.md)
 
+Operational targets are `s3_player`, `btt_player`, `btt_bootloader`, `btt_bootstrap`
+and `btt_art_installer`. After building, run `python3 scripts/test_host.py` for
+host regressions. Asset generation additionally requires Pillow; upload and live
+USB checks require pyserial. PlatformIO's Python environment provides upload dependencies.

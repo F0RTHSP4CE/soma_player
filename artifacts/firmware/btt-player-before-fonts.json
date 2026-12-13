@@ -1,6 +1,0 @@
-{
-  "source": ".pio/build/btt_player/firmware.bin",
-  "bytes": 63360,
-  "sha256": "ea3e78840ff83293141724d64f5ef6a93fc54429320a1b090c0ff61174208df8",
-  "description": "Exact installed UI image before antialiased fonts, with centered volume popup and background gutter."
-}

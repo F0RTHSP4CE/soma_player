@@ -1,9 +1,7 @@
 # Display firmware updates through ESP32 USB
 
-Implemented and installed on the project boards on 25 November 2026. The
-[validation record](display-update-tests.json) includes the combined ST-Link
-installation, actual USB/UART flash programming and recovery from an invalid
-application checksum. New/replacement displays still need the initial installation.
+New or replacement displays need a one-time ST-Link installation of the resident
+bootloader and application. Subsequent application updates use ESP32 USB.
 
 ## One-time installation
 
@@ -116,39 +114,22 @@ Both boards must be powered for the UART bridge to work. Recovery still needs
 an ESP32 running the bridge firmware. Damage to the resident bootloader itself
 requires SWD; routine uploads never write that region.
 
-## Legacy SWD helpers
+## Artwork installation
 
-The old benchmark/redraw/artwork installer helpers program temporary firmware at
-`0x08000000`. They now reject relocated player binaries before programming,
-rather than overwrite the resident loader or restore an application at the wrong
-address. Their read-only RAM inspection modes remain usable with matching ELFs.
-Do not run a legacy direct-address upload to maintain a bootloader installation.
+The ST-Link artwork installer temporarily replaces MCU firmware at `0x08000000`
+and restores the complete original MCU backup, including the bootloader, in its
+cleanup step. See [station art](integrated-player.md#station-art). Keep the backup
+path for recovery if power or the host process is interrupted.
 
 ## Validation
 
 ```sh
-c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iinclude \
-  tests/player/test_firmware_update.cpp -o /tmp/somaplayer-firmware-update-tests
-/tmp/somaplayer-firmware-update-tests
-~/.platformio/penv/bin/python tests/player/test_display_uploader.py
 pio run -e btt_bootloader -e btt_player -e s3_player
+python3 scripts/test_host.py
 ```
 
-The C++ tests run the actual staging/install engine with bounded NOR/internal
-flash backends, including torn writes/erases, interrupted reception, power loss
-during each installation step, CRC/board/vector rejection, duplicate blocks and
-idempotent installation. The Python uploader is exercised against that same C++
-engine using a real sealed UI image; the test deliberately loses a block ACK and
-compares the programmed bytes with the original file. It also checks image sealing
-and the legacy SWD address guard.
-
-On the physical display, the tests installed the combined image, uploaded a
-changed sealed image over USB/UART, and compared the entire application readback.
-The first 64 KiB remained byte-for-byte unchanged. Invalidating only the internal
-application checksum and resetting the display triggered automatic restoration
-from its staged image, again checked by full readback. The normal application was
-then restored over USB. Delayed software bootloader entry and oversized-image
-rejection passed; the artwork catalog remained ready with 51 stations and zero
-read failures, and PCM playback resumed after the update session. The encoder-held
-power-on path was not manually exercised, and physical power was not cut during
-flash programming; those interruption points were covered by the portable tests.
+The portable update-engine tests cover torn writes/erases, interrupted reception,
+power loss during installation, CRC/board/vector rejection, duplicate blocks and
+idempotent installation. The Python uploader uses that engine and a real sealed
+application to test lost-ACK retransmission and byte-for-byte programmed output.
+Physical power interruption and encoder-held recovery require hardware checks.

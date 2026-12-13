@@ -53,7 +53,7 @@ def main():
               'scope': 'Host HTTP stream response and three decoded MP3 frames; not ESP32 listening verification',
               'passed': sum(result['status'] == 'passed' for result in results),
               'total': len(results), 'stations': results}
-    (ROOT / 'docs/station-stream-checks.json').write_text(json.dumps(record, indent=2) + '\n')
+    Path('/tmp/somaplayer-station-stream-checks.json').write_text(json.dumps(record, indent=2) + '\n')
     print(f'Passed {record["passed"]}/{record["total"]} station stream checks.', flush=True)
     if record['passed'] != record['total']:
         raise SystemExit(1)

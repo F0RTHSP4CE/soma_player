@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Install/verify the artwork pack over ST-Link using a temporary SPI flash loader.
 
-Build btt_art_installer and btt_player first. Backs up the affected SPI region to
-/tmp, erases only that region, verifies every byte, and restores normal player.
+Build btt_art_installer first. Backs up MCU firmware and the affected SPI region
+to /tmp, erases only that SPI region, verifies every byte, and restores the exact
+MCU backup, including its resident bootloader, on success or failure.
 """
 import argparse
+from contextlib import contextmanager
 import datetime
 import hashlib
 import json
@@ -16,7 +18,6 @@ import tempfile
 import time
 import zlib
 from zoneinfo import ZoneInfo
-from display_firmware import require_direct_image
 
 ROOT = Path(__file__).resolve().parents[1]
 CHUNK = 32768
@@ -37,10 +38,23 @@ def validate_pack(data, manifest):
             raise ValueError(f'Artwork CRC mismatch at station {index}')
 
 
+@contextmanager
+def temporary_installer(program, installer, backup):
+    """Restore every MCU flash sector, including the loader, after temporary use."""
+    if backup.stat().st_size != 262144:
+        raise ValueError('Incomplete MCU backup; refusing to replace firmware')
+    try:
+        program(installer)
+        yield
+    finally:
+        print('Restoring original MCU firmware and bootloader...', flush=True)
+        program(backup)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', action='store_true', required=True, help='write the connected display external flash')
-    parser.add_argument('--json', type=Path, default=ROOT / 'docs/artwork-install-results.json')
+    parser.add_argument('--json', type=Path, default=Path('/tmp/somaplayer-artwork-install-results.json'))
     args = parser.parse_args()
     data = (ROOT / 'assets/stations/artwork.bin').read_bytes()
     validate_pack(data, json.loads((ROOT / 'assets/stations/manifest.json').read_text()))
@@ -49,8 +63,6 @@ def main():
     if sha != pack_meta['sha256']:
         raise ValueError('Pack SHA256 mismatch')
     installer = ROOT / '.pio/build/btt_art_installer/firmware.bin'
-    player = ROOT / '.pio/build/btt_player/firmware.bin'
-    require_direct_image(player)
     nm = ROOT / '.pio-core/packages/toolchain-gccarmnoneeabi/bin/arm-none-eabi-nm'
     symbols = subprocess.check_output([str(nm), '-S', str(installer.with_suffix('.elf'))], text=True)
     match = re.search(r'^([0-9a-fA-F]+)\s+00008020\s+\w\s+artworkMailbox$', symbols, re.M)
@@ -59,9 +71,8 @@ def main():
     address = int(match[1], 16)
     if not 0x20000000 <= address <= 0x20020000 - 32800:
         raise ValueError('Invalid mailbox address')
-    for path in (installer, player):
-        if not path.is_file():
-            raise ValueError(f'Missing firmware: {path}')
+    if not installer.is_file():
+        raise ValueError(f'Missing firmware: {installer}')
     base = [str(ROOT / '.pio-core/packages/tool-openocd/bin/openocd'),
             '-s', str(ROOT / '.pio-core/packages/tool-openocd/openocd/scripts'),
             '-f', 'interface/stlink.cfg', '-c', 'transport select swd',
@@ -88,8 +99,6 @@ def main():
     command(f'init; halt; dump_image {{{previous}}} 0x08000000 262144; resume; shutdown')
     print(f'MCU firmware backup: {previous}', flush=True)
     backup = Path(f'/tmp/somaplayer-pre-artwork-spi-{time.time_ns()}.bin')
-    installed = False
-    attempted = False
     with tempfile.TemporaryDirectory(prefix='somaplayer-art-') as directory:
         temporary = Path(directory)
         header_path, request_path, payload_path = [temporary / name for name in ('header.bin', 'request.bin', 'data.bin')]
@@ -125,9 +134,7 @@ def main():
                     raise ValueError('SWD readback CRC mismatch')
                 return output
 
-        try:
-            attempted = True
-            program(installer)
+        with temporary_installer(program, installer, previous):
             time.sleep(0.1)
             identification = header()[7]
             if identification != 0x684017:
@@ -157,19 +164,14 @@ def main():
             readback_sha = hashlib.sha256(readback).hexdigest()
             if readback_sha != sha:
                 raise ValueError('Installed SHA256 mismatch')
-            installed = True
-        finally:
-            if attempted:
-                print('Restoring normal btt_player firmware...', flush=True)
-                program(player if installed else previous)
         result = {'captured_at': datetime.datetime.now(ZoneInfo('Asia/Tbilisi')).isoformat(),
                   'jedec_id': f'0x{identification:06X}', 'stations': 51,
                   'written_bytes': len(data), 'region_start': 0, 'region_end_exclusive': len(data),
                   'pack_sha256': sha, 'readback_sha256': readback_sha,
                   'verification': 'full byte comparison and SHA256',
                   'mcu_backup': str(previous), 'spi_region_backup': str(backup),
-                  'restored_target': 'btt_player',
-                  'restored_firmware_sha256': hashlib.sha256(player.read_bytes()).hexdigest()}
+                  'restored_target': 'original MCU image (including bootloader)',
+                  'restored_firmware_sha256': hashlib.sha256(previous.read_bytes()).hexdigest()}
         args.json.write_text(json.dumps(result, indent=2) + '\n')
         print(json.dumps(result, indent=2), flush=True)
 

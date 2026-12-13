@@ -4,17 +4,11 @@
 #include <esp_netif.h>
 #include <algorithm>
 
-#ifdef SOMAPLAYER_USB_WIFI
 #include "player/WifiConsole.h"
-#endif
 
 namespace {
 Print &httpLog() {
-#ifdef SOMAPLAYER_USB_WIFI
   return player::wifiLog();
-#else
-  return Serial;
-#endif
 }
 
 bool usePublicDns() {
@@ -68,7 +62,7 @@ bool HttpAudioSource::open(const char *url) {
   icy_.reset();
   const String address(url);
   if (!address.startsWith("http://")) {
-    httpLog().println("[HTTP] This POC source requires a plain http:// stream URL.");
+    httpLog().println("[HTTP] Audio streaming requires a plain http:// stream URL.");
     return false;
   }
   const int pathStart = address.indexOf('/', 7);

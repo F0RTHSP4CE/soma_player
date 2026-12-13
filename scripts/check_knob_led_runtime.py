@@ -82,7 +82,7 @@ def main():
               'samples': samples, 'pin': 'PC7 / TIM3_CH2 AF2',
               'dma': 'DMA1 stream 2 channel 5, TIM3 update request',
               'scope': 'Timer/DMA registers, bounded per-LED output, zero DMA errors and continuing UART updates; a station theme may be steady; not visual/scope verification'}
-    (ROOT / 'docs/knob-led-runtime.json').write_text(json.dumps(result, indent=2) + '\n')
+    Path('/tmp/somaplayer-knob-led-runtime.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=2))
 
 

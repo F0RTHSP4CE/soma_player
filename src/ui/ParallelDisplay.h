@@ -3,18 +3,11 @@
 #include <Adafruit_GFX.h>
 #include <Arduino.h>
 
-// BTT TFT35 E3 16-bit 8080 bus. FSMC is the default; GPIO remains a benchmark/fallback.
+// BTT TFT35-E3 16-bit 8080 display bus, driven by FSMC.
 class ParallelDisplay final : public Adafruit_GFX {
  public:
-  enum class Backend { Gpio, Fsmc };
-#ifdef SOMAPLAYER_DISPLAY_GPIO
-  static constexpr Backend kDefaultBackend = Backend::Gpio;
-#else
-  static constexpr Backend kDefaultBackend = Backend::Fsmc;
-#endif
   ParallelDisplay() : Adafruit_GFX(480, 320) {}
-  uint16_t begin(Backend backend = kDefaultBackend);
-  Backend backend() const { return backend_; }
+  uint16_t begin();
   bool ready() const { return ready_; }
   using Adafruit_GFX::write;
   size_t write(uint8_t character) override;
@@ -26,12 +19,7 @@ class ParallelDisplay final : public Adafruit_GFX {
                  uint8_t sampleStep = 1);
  private:
   bool configureFsmc();
-  void startPixels();
-  void endPixels();
-  Backend backend_ = kDefaultBackend;
   bool ready_ = false;
-  void dataDirection(bool output);
-  void writeBus(uint16_t value);
   void command(uint8_t value);
   void data(uint16_t value);
   uint16_t readData();

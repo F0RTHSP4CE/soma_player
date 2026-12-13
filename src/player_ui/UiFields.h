@@ -6,15 +6,9 @@
 
 enum class Field : unsigned {
   Status, Station, Message, Title, Artist, Stale, Footer, Volume,
-  Counter, Previous, Candidate, Next, TuningStation, TuningTitle, TuningArtist,
-  TuningStale, Description, TuningDescription, Previous2, Next2, Count
+  Counter, TuningStation, TuningTitle, TuningArtist,
+  TuningStale, Description, TuningDescription, Count
 };
-
-struct UiRenderStats {
-  uint32_t magic, layouts, covers, bars, fieldBlits, skippedFields, fieldPixels;
-  uint32_t fields[unsigned(Field::Count)];
-};
-extern "C" { extern volatile UiRenderStats uiRenderStats; }
 
 // Fixed scratch storage, reused for one field at a time. Its packed stride is
 // the current field width; taller text fields are transferred in bands.
@@ -43,16 +37,14 @@ class UiFields {
   void invalidate() { for (auto &field : fields_) field.invalidate(); }
   void invalidate(Field id) { if (unsigned(id) < unsigned(Field::Count)) fields_[unsigned(id)].invalidate(); }
   bool text(Field id, int16_t x, int16_t y, int16_t width, int16_t height,
-            const char *source, unsigned columns, unsigned rows, uint8_t size,
+            const char *source, unsigned rows,
             uint16_t color, uint16_t background);
   int16_t textHeight(Field id, const char *source, int16_t width, int16_t maxHeight,
-                     unsigned columns, unsigned rows, uint8_t size) const;
+                     unsigned rows) const;
   void placeholder(int16_t x, int16_t y, int16_t size, uint16_t color, uint16_t background);
-#if SOMAPLAYER_UI_FONTS
   void label(int16_t x, int16_t y, const char *text, uint8_t size, uint16_t color, uint16_t background);
   void wrapped(int16_t x, int16_t y, int16_t width, const char *text, unsigned rows, uint8_t size,
                uint16_t color, uint16_t background);
-#endif
  private:
   ParallelDisplay &screen_;
   FieldCanvas canvas_;

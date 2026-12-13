@@ -1,6 +1,7 @@
 # PlatformIO build output, downloaded dependencies and toolchains
 .pio/
 .pio-core/
+/artifacts/
 
 # Local credentials and environment files
 include/wifi_credentials.h

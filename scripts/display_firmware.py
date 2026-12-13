@@ -57,13 +57,6 @@ def combine(bootloader, application):
     return bootloader + b'\xff' * (65536 - len(bootloader)) + application
 
 
-def require_direct_image(path):
-    data = Path(path).read_bytes()
-    if len(data) >= 8 and struct.unpack_from('<I', data, 4)[0] >= APP_BASE:
-        raise RuntimeError('This legacy SWD tool cannot program a relocated display image at 0x08000000. '
-                           'Use btt_player USB upload or the btt_bootstrap initial installer.')
-
-
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--patch', type=Path, required=True)

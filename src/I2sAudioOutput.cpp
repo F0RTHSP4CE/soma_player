@@ -1,38 +1,18 @@
 #include "I2sAudioOutput.h"
 
 #include <Arduino.h>
-#include <driver/gpio.h>
 #include <driver/i2s.h>
 #include <esp_err.h>
-#include <soc/gpio_struct.h>
 
-#ifdef SOMAPLAYER_USB_WIFI
 #include "player/WifiConsole.h"
-#endif
 
 namespace {
 Print &outputLog() {
-#ifdef SOMAPLAYER_USB_WIFI
   return player::wifiLog();
-#else
-  return Serial;
-#endif
 }
 
 constexpr i2s_port_t kPort = I2S_NUM_0;
 
-void logOutputPin(int pin) {
-  const unsigned enabled = pin < 32 ? (GPIO.enable >> pin) & 1U :
-                           (GPIO.enable1.val >> (pin - 32)) & 1U;
-  gpio_drive_cap_t drive = GPIO_DRIVE_CAP_DEFAULT;
-  const esp_err_t result = gpio_get_drive_capability(static_cast<gpio_num_t>(pin), &drive);
-  outputLog().printf("[I2S GPIO] GPIO%d: output-enable=%u open-drain=%u matrix-signal=%u "
-                "OE-source=%s drive-level=%d\r\n", pin, enabled,
-                unsigned(GPIO.pin[pin].pad_driver),
-                unsigned(GPIO.func_out_sel_cfg[pin].func_sel),
-                GPIO.func_out_sel_cfg[pin].oen_sel ? "GPIO" : "peripheral",
-                result == ESP_OK ? int(drive) : -1);
-}
 }
 
 I2sAudioOutput::I2sAudioOutput(int bclk, int ws, int data)
@@ -102,9 +82,6 @@ bool I2sAudioOutput::begin() {
   }
   outputLog().printf("I2S stereo output: BCLK=GPIO%d, WS=GPIO%d, DATA=GPIO%d, "
                 "%u Hz, 16-bit, no MCLK\r\n", bclk_, ws_, data_, hertz);
-  logOutputPin(bclk_);
-  logOutputPin(ws_);
-  logOutputPin(data_);
   return true;
 }
 

@@ -101,7 +101,7 @@ def main():
                   'passed': True, 'checks': checks,
                   'password_values_recorded': False, 'network_names_in_report': False,
                   'scope': 'Live USB console, failed association rollback, saved working profile and reboot; no user password read or entered'}
-        (ROOT / 'docs/usb-wifi-console-tests.json').write_text(json.dumps(result, indent=2) + '\n')
+        Path('/tmp/somaplayer-usb-wifi-console-tests.json').write_text(json.dumps(result, indent=2) + '\n')
         print(json.dumps(result, indent=2))
     finally:
         port.close()

@@ -9,14 +9,6 @@ volatile uint16_t *const kCommand = reinterpret_cast<volatile uint16_t *>(0x60FF
 volatile uint16_t *const kData = reinterpret_cast<volatile uint16_t *>(0x61000000UL);
 constexpr uint16_t kDMask = 0xC703;  // PD0/1/8/9/10/14/15
 constexpr uint16_t kEMask = 0xFF80;  // PE7..15
-inline void wrHigh() { GPIOD->BSRR = GPIO_PIN_5; }
-inline void wrLow() { GPIOD->BSRR = uint32_t(GPIO_PIN_5) << 16; }
-inline void rdHigh() { GPIOD->BSRR = GPIO_PIN_4; }
-inline void rdLow() { GPIOD->BSRR = uint32_t(GPIO_PIN_4) << 16; }
-inline void csHigh() { GPIOD->BSRR = GPIO_PIN_7; }
-inline void csLow() { GPIOD->BSRR = uint32_t(GPIO_PIN_7) << 16; }
-inline void rsHigh() { GPIOE->BSRR = GPIO_PIN_2; }
-inline void rsLow() { GPIOE->BSRR = uint32_t(GPIO_PIN_2) << 16; }
 }
 
 bool ParallelDisplay::configureFsmc() {
@@ -66,89 +58,35 @@ bool ParallelDisplay::configureFsmc() {
   return HAL_SRAM_Init(&memory, &read, &write) == HAL_OK;
 }
 
-void ParallelDisplay::startPixels() {
-  if (backend_ == Backend::Gpio) { csLow(); rsHigh(); }
-}
-void ParallelDisplay::endPixels() {
-  if (backend_ == Backend::Gpio) csHigh();
-  else __DSB();  // Include the final posted external-memory write in timings.
-}
-
-void ParallelDisplay::dataDirection(bool output) {
-  if (backend_ == Backend::Fsmc) return;
-  GPIO_InitTypeDef config = {};
-  config.Mode = output ? GPIO_MODE_OUTPUT_PP : GPIO_MODE_INPUT;
-  config.Pull = GPIO_NOPULL;
-  config.Speed = GPIO_SPEED_FREQ_HIGH;
-  config.Pin = kDMask;
-  HAL_GPIO_Init(GPIOD, &config);
-  config.Pin = kEMask;
-  HAL_GPIO_Init(GPIOE, &config);
-}
-
-void ParallelDisplay::writeBus(uint16_t value) {
-  const uint16_t d = ((value & 3) << 14) | ((value & 0xC) >> 2) | ((value & 0xE000) >> 5);
-  const uint16_t e = (value & 0x1FF0) << 3;
-  GPIOD->BSRR = (uint32_t(kDMask & ~d) << 16) | d;
-  GPIOE->BSRR = (uint32_t(kEMask & ~e) << 16) | e;
-  wrLow();
-  __DSB();
-  __NOP(); __NOP(); __NOP(); __NOP();
-  wrHigh();
-  __DSB();
-}
-
 void ParallelDisplay::command(uint8_t value) {
   if (!ready_) return;
-  if (backend_ == Backend::Fsmc) { __DSB(); *kCommand = value; __DSB(); return; }
-  csLow(); rsLow(); writeBus(value); rsHigh(); csHigh();
+  __DSB(); *kCommand = value; __DSB();
 }
 
 void ParallelDisplay::data(uint16_t value) {
-  if (!ready_) return;
-  if (backend_ == Backend::Fsmc) { *kData = value; return; }
-  csLow(); rsHigh(); writeBus(value); csHigh();
+  if (ready_) *kData = value;
 }
 
 uint16_t ParallelDisplay::readData() {
   if (!ready_) return 0;
-  if (backend_ == Backend::Fsmc) { __DSB(); return *kData; }
-  csLow(); rsHigh(); rdLow();
-  delayMicroseconds(2);
-  const uint16_t d = GPIOD->IDR;
-  const uint16_t e = GPIOE->IDR;
-  rdHigh(); csHigh();
-  delayMicroseconds(1);
-  return ((d >> 14) & 3) | ((d & 3) << 2) | ((d & 0x700) << 5) | ((e >> 3) & 0x1FF0);
+  __DSB(); return *kData;
 }
 
 uint16_t ParallelDisplay::readId(uint8_t reg) {
   command(reg);
-  dataDirection(false);
   readData(); readData();
   const uint16_t high = readData() & 0xFF;
   const uint16_t low = readData() & 0xFF;
-  dataDirection(true);
   return (high << 8) | low;
 }
 
-uint16_t ParallelDisplay::begin(Backend backend) {
-  // Disable any previous bank before changing its GPIO alternate functions.
-  if (ready_ && backend_ == Backend::Fsmc) FSMC_Bank1->BTCR[0] &= ~FSMC_BCR1_MBKEN;
+uint16_t ParallelDisplay::begin() {
+  if (ready_) FSMC_Bank1->BTCR[0] &= ~FSMC_BCR1_MBKEN;
   ready_ = false;
-  backend_ = backend;
   __HAL_RCC_GPIOD_CLK_ENABLE();
   __HAL_RCC_GPIOE_CLK_ENABLE();
   digitalWrite(PD12, LOW); pinMode(PD12, OUTPUT);
-  if (backend_ == Backend::Fsmc) {
-    ready_ = configureFsmc();
-  } else {
-    for (uint32_t pin : {PD4, PD5, PD7, PE2}) {
-      digitalWrite(pin, HIGH); pinMode(pin, OUTPUT);
-    }
-    dataDirection(true);
-    ready_ = true;
-  }
+  ready_ = configureFsmc();
   if (!ready_) return 0;
   delay(100);
   command(0x01);  // Panel software reset; hardware reset is shared with MCU.
@@ -184,9 +122,8 @@ void ParallelDisplay::window(uint16_t x, uint16_t y, uint16_t ex, uint16_t ey) {
 }
 
 size_t ParallelDisplay::write(uint8_t character) {
-  // The GPIO backend deliberately retains GFX's original text path as a
-  // reproducible legacy baseline. Custom/transparent/clipped glyphs also use it.
-  if (backend_ != Backend::Fsmc || !ready_ || gfxFont || textcolor == textbgcolor ||
+  // Custom, transparent and clipped glyphs use the standard GFX text path.
+  if (!ready_ || gfxFont || textcolor == textbgcolor ||
       character < 32 || character > 126) return Adafruit_GFX::write(character);
   const int16_t glyphWidth = 6 * textsize_x, glyphHeight = 8 * textsize_y;
   if (wrap && cursor_x + glyphWidth > _width) {
@@ -222,24 +159,15 @@ void ParallelDisplay::blitRgb565(int16_t x, int16_t y, int16_t w, int16_t h,
   const int16_t outputWidth = w / sampleStep, outputHeight = h / sampleStep;
   if (x + outputWidth > width() || y + outputHeight > height()) return;
   window(x, y, x + outputWidth - 1, y + outputHeight - 1);
-  startPixels();
-  // Pixels may come from an artwork cache or a completed offscreen text field.
-  if (backend_ == Backend::Fsmc) {
-    if (sampleStep == 1) {
-      for (int32_t i = 0; i < int32_t(w) * h; ++i) *kData = pixels[i];
-    } else {
-      for (int16_t row = 0; row < outputHeight; ++row)
-        for (int16_t column = 0; column < outputWidth; ++column)
-          *kData = pixels[int32_t(row * sampleStep) * w + column * sampleStep];
-    }
-  } else if (sampleStep == 1) {
-    for (int32_t i = 0; i < int32_t(w) * h; ++i) writeBus(pixels[i]);
+  // Pixels come from the artwork cache or a completed offscreen text field.
+  if (sampleStep == 1) {
+    for (int32_t i = 0; i < int32_t(w) * h; ++i) *kData = pixels[i];
   } else {
     for (int16_t row = 0; row < outputHeight; ++row)
       for (int16_t column = 0; column < outputWidth; ++column)
-        writeBus(pixels[int32_t(row * sampleStep) * w + column * sampleStep]);
+        *kData = pixels[int32_t(row * sampleStep) * w + column * sampleStep];
   }
-  endPixels();
+  __DSB();
 }
 
 void ParallelDisplay::fillRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color) {
@@ -250,11 +178,6 @@ void ParallelDisplay::fillRect(int16_t x, int16_t y, int16_t w, int16_t h, uint1
   if (y + h > height()) h = height() - y;
   if (w <= 0 || h <= 0) return;
   window(x, y, x + w - 1, y + h - 1);
-  startPixels();
-  if (backend_ == Backend::Fsmc) {
-    for (int32_t i = 0; i < int32_t(w) * h; ++i) *kData = color;
-  } else {
-    for (int32_t i = 0; i < int32_t(w) * h; ++i) writeBus(color);
-  }
-  endPixels();
+  for (int32_t i = 0; i < int32_t(w) * h; ++i) *kData = color;
+  __DSB();
 }

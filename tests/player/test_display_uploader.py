@@ -1,5 +1,6 @@
 """Exercise the real Python uploader against the real portable C++ update engine."""
 import contextlib
+import argparse
 import io
 import os
 from pathlib import Path
@@ -11,7 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from display_firmware import validate_image, combine, require_direct_image
+from display_firmware import validate_image, combine
 from upload_display import Uploader
 
 
@@ -49,15 +50,14 @@ class FastUploader(Uploader):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--engine', type=Path, required=True,
+                        help='Compiled tests/player/test_firmware_update.cpp executable')
+    args = parser.parse_args()
     application = (ROOT / '.pio/build/btt_player/firmware.bin').read_bytes()
     boot = (ROOT / '.pio/build/btt_bootloader/firmware.bin').read_bytes()
     validate_image(application)
     assert combine(boot, application)[65536:] == application
-    try:
-        require_direct_image(ROOT / '.pio/build/btt_player/firmware.bin')
-        raise AssertionError('Legacy SWD guard accepted a relocated image')
-    except RuntimeError:
-        pass
     for offset in (0, 4, 512, 520, 532, len(application) - 1):
         damaged = bytearray(application); damaged[offset] ^= 1
         try:
@@ -67,7 +67,7 @@ def main():
             pass
     with tempfile.TemporaryDirectory(prefix='somaplayer-update-test-') as folder:
         output = Path(folder) / 'programmed.bin'
-        process = subprocess.Popen(['/tmp/somaplayer-firmware-update-tests', '--serve', str(output)],
+        process = subprocess.Popen([str(args.engine), '--serve', str(output)],
                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
         try:
             port = Port(process)
@@ -80,7 +80,7 @@ def main():
         finally:
             if process.poll() is None: process.kill(); process.wait()
             process.stdin.close(); process.stdout.close()
-    print('PC upload, boot-engine integration, lost ACK, image sealing and legacy SWD guard tests passed')
+    print('PC upload, boot-engine integration, lost ACK, image sealing tests passed')
 
 
 if __name__ == '__main__':

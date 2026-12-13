@@ -97,7 +97,7 @@ def main():
             'crlf_output_verified': True,
             'wifi_settings_changed': False,
         }
-        (ROOT / 'docs/usb-terminal-tests.json').write_text(json.dumps(result, indent=2) + '\n')
+        Path('/tmp/somaplayer-usb-terminal-tests.json').write_text(json.dumps(result, indent=2) + '\n')
         print(json.dumps(result, indent=2))
     finally:
         port.close()

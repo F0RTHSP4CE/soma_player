@@ -10,17 +10,22 @@ struct EqualizerMenuView {
   player::EqualizerSettings settings;
 };
 
+struct AboutMenuView {
+  char wifiName[33] = "Unavailable";
+  char ip[16] = "Unavailable";
+  char mac[18] = "Unavailable";
+};
+
 class AdditionalMenu {
  public:
-  static constexpr int kItemCount = 4;
-  static constexpr int kEqualizerItem = 3;
+  enum Item { Equalizer, Lighting, About, kItemCount };
   static constexpr int kResetItem = player::EqualizerSettings::kBands;
   static constexpr uint32_t kIdleMs = 5000;
-  static constexpr uint32_t kEqualizerIdleMs = 15000;
+  static constexpr uint32_t kSubmenuIdleMs = 15000;
 
   int selection() const { return selection_; }
   bool visible() const { return selection_ >= 0; }
-  bool equalizerVisible() const { return equalizer_; }
+  int activeItem() const { return showingItem_ ? selection_ : -1; }
   void open(uint32_t now) {
     if (!visible()) selection_ = 0;
     touch(now);
@@ -30,14 +35,14 @@ class AdditionalMenu {
     selection_ = (selection_ + detent + kItemCount) % kItemCount;
     touch(now);
   }
-  void openEqualizer(uint32_t now) {
-    equalizer_ = true;
+  void openSelected(uint32_t now) {
+    showingItem_ = true;
     band_ = 0;
     editing_ = false;
     touch(now);
   }
   void back(uint32_t now) {
-    equalizer_ = editing_ = false;
+    showingItem_ = editing_ = false;
     touch(now);
   }
   bool turnEqualizer(int detent, uint32_t now, player::EqualizerSettings &settings) {
@@ -70,15 +75,15 @@ class AdditionalMenu {
     return elapsed >= kIdleMs ? 0 : (kIdleMs - elapsed + 999) / 1000;
   }
   bool idle(uint32_t now) const {
-    return visible() && now - lastActivity_ >= (equalizer_ ? kEqualizerIdleMs : kIdleMs);
+    return visible() && now - lastActivity_ >= (showingItem_ ? kSubmenuIdleMs : kIdleMs);
   }
   void close() {
     selection_ = -1;
-    equalizer_ = editing_ = false;
+    showingItem_ = editing_ = false;
   }
 
  private:
   int selection_ = -1, band_ = 0;
   uint32_t lastActivity_ = 0;
-  bool equalizer_ = false, editing_ = false;
+  bool showingItem_ = false, editing_ = false;
 };

@@ -119,7 +119,8 @@ If credentials are absent, both boards remain responsive: the display says
   changing edge is drawn. In both views, `PRESS`, `HOLD` and `TURN` are amber in
   the footer, and their actions are white.
 - Hold the button for **650 ms** to open the additional menu. Turn one detent to
-  move one tile, wrapping at either end. The menu counts down from **five
+  move one tile, wrapping at either end. The tiles are **Equalizer**, **Lighting**
+  and **About**, in that order. The menu counts down from **five
   seconds** after the last encoder activity. When it closes in Tuning, station
   browsing resumes with a fresh countdown.
 - Open **Equalizer**, then turn to select Bass, Mid or Treble. Press to edit,
@@ -130,6 +131,12 @@ If credentials are absent, both boards remain responsive: the display says
   in ESP32 flash, including a reset to flat, and restored before playback starts.
   EQ settings carry across stations.
   Missing or invalid saved settings fall back to 0 dB on all three bands.
+- Open **Lighting** and turn to adjust the LCD backlight from 5% to 100% in
+  five-point steps. Changes apply immediately and save to ESP32 flash after a
+  short pause or when you leave the slider. Press or hold to return to the menu.
+- Open **About** to see the GitHub repository and the player's Wi-Fi name, IP
+  address and MAC address. The Wi-Fi name and IP follow the current connection.
+  Press or hold to return to the menu.
 - Rotation uses a full-detent quadrature decoder: it uses the board’s confirmed `11` A/B
   phase (`SOMAPLAYER_ENCODER_DETENT_STATE=3`), emits only on complete cycles back
   to that phase, cancels contact bounce/partial reversals, and discards invalid
@@ -355,13 +362,15 @@ Requests carry nonzero unsigned `id` values:
 {"v":1,"type":"select","id":4,"station":"dronezone"}
 {"v":1,"type":"cancel_preview","id":5}
 {"v":1,"type":"set_eq","id":6,"eq":[3,0,-2]}
+{"v":1,"type":"set_brightness","id":7,"value":65}
 ```
 
-Volume, station selection and EQ receive `ack` or `error` with the same ID and
-set absolute state. EQ carries exactly three integers in bass, mid and treble order
-from −6 to +6. The UI coalesces volume and EQ changes and sends the latest value
-at most once per 50 ms. Unacknowledged commands get up to three transmissions,
-one second apart, before the UI requests state.
+Volume, station selection, EQ and backlight brightness receive `ack` or `error`
+with the same ID and set absolute state. EQ carries exactly three integers in
+bass, mid and treble order from −6 to +6. The UI coalesces volume and EQ changes
+and sends the latest value at most once per 50 ms. It sends brightness after
+300 ms without adjustment or when leaving the slider. Unacknowledged commands
+get up to three transmissions, one second apart, before the UI requests state.
 `preview` replies with `track` and its request ID; `get_state` replies with state
 and active track. `cancel_preview` acknowledges cancellation. Legacy versioned
 ping/pong remains available for diagnostics.
@@ -369,7 +378,7 @@ ping/pong remains available for diagnostics.
 State is broadcast every second and on accepted state-changing commands:
 
 ```json
-{"v":1,"type":"state","revision":8,"station":"groovesalad","volume":42,"status":"playing","wifi":true,"rssi":-77,"eq":[3,0,-2]}
+{"v":1,"type":"state","revision":8,"station":"groovesalad","volume":42,"status":"playing","wifi":true,"rssi":-77,"eq":[3,0,-2],"brightness":65,"ssid":"Studio Wi-Fi","ip":"192.0.2.42","mac":"02:53:4F:4D:41:01"}
 {"v":1,"type":"track","id":0,"station":"groovesalad","metadata":"fresh","age":1200,"title":"Example title","artist":"Example artist"}
 {"v":1,"type":"track","id":3,"station":"dronezone","metadata":"loading","age":0,"title":"","artist":""}
 ```
@@ -379,15 +388,18 @@ The optional `state.rssi` is signal strength in dBm, or `null` when disconnected
 It refreshes independently of state revision. Older display firmware ignores it;
 new display firmware accepts packets without it and shows unknown signal.
 The optional `eq` field carries the accepted settings and signals EQ support.
+The optional `brightness` field carries the saved display brightness and
+signals brightness support. `ssid` and `ip` are present when available on the
+current Wi-Fi connection. `mac` is the ESP32 station interface address.
 Metadata states: loading, fresh, stale, unavailable. Playback states: starting,
 wifi, wifi_setup, connecting, buffering, playing, retry, credentials, error. An ACK confirms
 command acceptance; `playing` means the prebuffer and muted decoder warmup have
 completed and software mute is released. It does not confirm physical audibility.
 The UI considers six seconds without a valid state to be link loss. UI restart
 cancels any abandoned preview and requests authoritative state. The ESP32 restores
-the saved station and EQ on boot and starts at the compiled startup volume. The
-ESP32 saves EQ changes before acknowledging them. Wi-Fi settings are managed
-through the USB console.
+the saved station, EQ and display brightness on boot and starts at the compiled
+startup volume. The ESP32 saves EQ and brightness changes before acknowledging
+them. Wi-Fi settings are managed through the USB console.
 
 ## Verification
 

@@ -115,6 +115,10 @@ uint16_t ParallelDisplay::begin() {
   return id;
 }
 
+void ParallelDisplay::setBrightness(uint8_t percent) {
+  if (ready_) analogWrite(PD12, (percent * 255U + 50U) / 100U);  // TIM4_CH1, active high.
+}
+
 void ParallelDisplay::window(uint16_t x, uint16_t y, uint16_t ex, uint16_t ey) {
   command(0x2A); data(x >> 8); data(x & 255); data(ex >> 8); data(ex & 255);
   command(0x2B); data(y >> 8); data(y & 255); data(ey >> 8); data(ey & 255);

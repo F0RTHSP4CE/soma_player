@@ -40,6 +40,8 @@ bool tasksReady = false;
 Preferences playbackStorage;
 bool playbackStorageReady = false;
 int savedStation = -1;
+constexpr char kBrightnessKey[] = "brightness";
+int displayBrightness = kMaxBrightness;
 
 void restorePlaybackSettings() {
   playbackStorageReady = playbackStorage.begin("somaplayer", false);
@@ -48,6 +50,8 @@ void restorePlaybackSettings() {
     return;
   }
   playback.equalizer = restoreEqualizer(playbackStorage);
+  const int brightness = playbackStorage.getUChar(kBrightnessKey, kMaxBrightness);
+  if (validBrightness(brightness)) displayBrightness = brightness;
   if (playbackStorage.getType("station") != PT_STR) return;
   const String id = playbackStorage.getString("station", "");
   savedStation = stationIndex(id.c_str());
@@ -95,13 +99,22 @@ void sendAck(uint32_t id, const char *error = nullptr) {
 }
 void sendState() {
   const auto state = getPlayback();
-  StaticJsonDocument<384> doc;
+  StaticJsonDocument<512> doc;
   doc["v"] = kProtocolVersion; doc["type"] = "state"; doc["revision"] = state.revision;
   doc["station"] = kStations[state.station].id; doc["volume"] = state.volume;
   writeEqualizer(doc, state.equalizer);
+  doc["brightness"] = displayBrightness;
   doc["status"] = tasksReady ? statusName(state.status) : "error"; doc["wifi"] = state.wifi;
-  if (state.wifi && WiFi.status() == WL_CONNECTED) doc["rssi"] = int(WiFi.RSSI());
+  const bool online = WiFi.status() == WL_CONNECTED;
+  if (state.wifi && online) doc["rssi"] = int(WiFi.RSSI());
   else doc["rssi"] = nullptr;
+  if (online) {
+    const String ssid = WiFi.SSID();
+    if (ssid.length()) doc["ssid"] = ssid;
+    const IPAddress ip = WiFi.localIP();
+    if (uint32_t(ip)) doc["ip"] = ip.toString();
+  }
+  doc["mac"] = WiFi.macAddress();
   send(doc);
 }
 void sendTrack(int station, uint32_t request) {
@@ -134,6 +147,21 @@ void handleLine(const char *line) {
     portENTER_CRITICAL(&stateMux);
     if (playback.volume != doc["value"].as<int>()) { playback.volume = doc["value"].as<int>(); ++playback.revision; }
     portEXIT_CRITICAL(&stateMux);
+  } else if (!strcmp(type, "set_brightness")) {
+    const int brightness = doc["value"] | 0;
+    if (!doc["value"].is<int>() || !validBrightness(brightness)) {
+      sendAck(id, "invalid brightness"); return;
+    }
+    if (brightness != displayBrightness) {
+      if (!playbackStorageReady || playbackStorage.putUChar(kBrightnessKey, brightness) != 1) {
+        wifiLog().println("[settings] Could not save display brightness.");
+        sendAck(id, "could not save brightness"); return;
+      }
+      displayBrightness = brightness;
+      portENTER_CRITICAL(&stateMux);
+      ++playback.revision;
+      portEXIT_CRITICAL(&stateMux);
+    }
   } else if (!strcmp(type, "set_eq")) {
     EqualizerSettings settings;
     if (!readEqualizer(doc["eq"], settings)) { sendAck(id, "invalid EQ settings"); return; }

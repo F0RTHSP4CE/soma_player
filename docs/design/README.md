@@ -9,10 +9,11 @@ Tuning previews a candidate while current audio continues. A centered popup
 shows temporary volume adjustments. The palette uses a warm dark background,
 ivory text, amber accents and muted teal descriptions.
 
-Hold the encoder button for 650 ms to open the additional menu. Its Display,
-Lighting and About tiles are samples. Turn to move the highlight one tile at a
-time. The menu shows the time remaining before it dismisses itself after five
-seconds of inactivity. Pressing a sample tile restarts that countdown.
+Hold the encoder button for 650 ms to open the menu. It opens on Equalizer,
+followed by Lighting and About. Turn to highlight a tile and press to open it.
+Lighting adjusts the display backlight. About shows the GitHub repository and
+the player's Wi-Fi name, IP address and MAC address. The menu dismisses after
+five seconds of inactivity, and each submenu stays open for 15 seconds.
 
 After building `btt_player`, run `python3 scripts/demo_additional_menu.py` with
 Pillow installed to capture 480 × 320 host screenshots in

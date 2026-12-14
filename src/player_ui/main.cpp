@@ -34,15 +34,18 @@ int paintedCountdown = -1;
 int paintedWifiSignal = -2;
 int paintedMenu = -1;
 int paintedMenuSeconds = -1;
-bool paintedEqualizer = false;
+int paintedItem = -1, paintedBrightness = -1;
 bool paintedEqActive = false;
 EqualizerMenuView paintedEqView;
+AboutMenuView about, paintedAbout;
 bool paintedVolumePopup = false;
 constexpr int kHeaderY = 12;
 constexpr int kStatusX = 146, kStatusWidth = 122;
 constexpr int kEqStatusX = 286, kEqStatusWidth = 59;
 constexpr int kVolumeX = kEqStatusX + kEqStatusWidth, kVolumeWidth = 89;
 constexpr uint32_t kVolumePopupMs = 3000;
+constexpr uint32_t kBrightnessSaveDelayMs = 300;
+constexpr int kBrightnessStep = 5;
 constexpr uint16_t kPopupBg = 0x18E3;
 constexpr int kPopupWidth = 448, kPopupHeight = 84;
 constexpr int kPopupX = (480 - kPopupWidth) / 2, kPopupY = (320 - kPopupHeight) / 2;
@@ -70,6 +73,8 @@ bool fullDirty = true, infoDirty = true, volumeDirty = true, volumeEmphasis = fa
 bool tuningSelectionDirty = false;
 bool eqAvailable = false, eqActive = false;
 EqualizerSettings desiredEq;
+bool brightnessAvailable = false;
+int desiredBrightness = kMaxBrightness;
 struct DisplayTrack {
   char title[kTitleBytes] = {}, artist[kArtistBytes] = {}, status[16] = "loading";
   uint32_t receivedAt = 0, ageAtReceipt = 0;
@@ -78,7 +83,7 @@ struct Pending {
   uint32_t id = 0, sentAt = 0;
   int value = 0;
   unsigned tries = 0;
-} pendingVolume, pendingSelect, pendingEq;
+} pendingVolume, pendingSelect, pendingEq, pendingBrightness;
 
 uint8_t encoderState() {
   return ((GPIOA->IDR & GPIO_PIN_8) ? 2 : 0) | ((GPIOC->IDR & GPIO_PIN_9) ? 1 : 0);
@@ -98,7 +103,7 @@ void simple(const char *type) {
 void transmitPending(Pending &pending, const char *type) {
   StaticJsonDocument<JSON_OBJECT_SIZE(4) + JSON_ARRAY_SIZE(EqualizerSettings::kBands)> doc;
   doc["v"] = kProtocolVersion; doc["type"] = type; doc["id"] = pending.id;
-  if (!strcmp(type, "volume")) doc["value"] = pending.value;
+  if (!strcmp(type, "volume") || !strcmp(type, "set_brightness")) doc["value"] = pending.value;
   else if (!strcmp(type, "set_eq")) writeEqualizer(doc, desiredEq);
   else doc["station"] = kStations[pending.value].id;
   send(doc); pending.sentAt = millis(); ++pending.tries;
@@ -157,6 +162,16 @@ void receive() {
         controls.desiredVolume = doc["volume"]; volumeDirty = true;
       }
       if (wifiConnected != doc["wifi"].as<bool>()) { wifiConnected = doc["wifi"]; infoDirty = true; }
+      copyText(about.wifiName, doc["ssid"] | (wifiConnected ? "Unavailable" : "Disconnected"));
+      copyText(about.ip, doc["ip"] | "Unavailable");
+      copyText(about.mac, doc["mac"] | "Unavailable");
+      const int brightness = doc["brightness"] | 0;
+      brightnessAvailable = doc["brightness"].is<int>() && validBrightness(brightness);
+      if (!brightnessAvailable) pendingBrightness.id = 0;
+      else if (!pendingBrightness.id && brightness != desiredBrightness) {
+        desiredBrightness = brightness;
+        screen.setBrightness(desiredBrightness);
+      }
       const int rssi = doc["rssi"].is<int>() ? doc["rssi"].as<int>() : -127;
       if (wifiRssi != rssi) { wifiRssi = rssi; infoDirty = true; }
     } else if (!strcmp(type, "track")) {
@@ -179,6 +194,7 @@ void receive() {
       if (id && id == pendingVolume.id) pendingVolume.id = 0;
       if (id && id == pendingSelect.id) { pendingSelect.id = 0; infoDirty = true; }
       if (id && id == pendingEq.id) pendingEq.id = 0;
+      if (id && id == pendingBrightness.id) pendingBrightness.id = 0;
       if (!strcmp(type, "error")) { simple("get_state"); infoDirty = true; }
     }
   }
@@ -385,23 +401,40 @@ void drawTuningCountdown(int width) {
   paintedCountdown = width;
 }
 void drawMenu(int menu, uint32_t now) {
-  const bool equalizer = additionalMenu.equalizerVisible();
-  if (equalizer) {
-    const auto view = additionalMenu.equalizerView(eqAvailable, desiredEq);
-    if (!paintedEqualizer || view.selection != paintedEqView.selection ||
-        view.editing != paintedEqView.editing || view.available != paintedEqView.available ||
-        view.settings != paintedEqView.settings) {
-      fields.equalizerMenu(view, paintedEqualizer ? &paintedEqView : nullptr);
-      paintedEqView = view;
+  const int item = additionalMenu.activeItem();
+  const bool entering = item != paintedItem;
+  switch (item) {
+    case AdditionalMenu::Equalizer: {
+      const auto view = additionalMenu.equalizerView(eqAvailable, desiredEq);
+      if (entering || view.selection != paintedEqView.selection ||
+          view.editing != paintedEqView.editing || view.available != paintedEqView.available ||
+          view.settings != paintedEqView.settings) {
+        fields.equalizerMenu(view, entering ? nullptr : &paintedEqView);
+        paintedEqView = view;
+      }
+      break;
     }
-  } else {
-    const int seconds = additionalMenu.secondsRemaining(now);
-    if (paintedEqualizer || menu != paintedMenu || seconds != paintedMenuSeconds) {
-      fields.additionalMenu(menu, paintedEqualizer ? -1 : paintedMenu, seconds);
-      paintedMenuSeconds = seconds;
+    case AdditionalMenu::Lighting: {
+      const int brightness = brightnessAvailable ? desiredBrightness : -1;
+      if (entering || brightness != paintedBrightness)
+        fields.lightingMenu(brightness, entering || (brightness < 0) != (paintedBrightness < 0));
+      paintedBrightness = brightness;
+      break;
+    }
+    case AdditionalMenu::About:
+      fields.aboutMenu(about, entering ? nullptr : &paintedAbout);
+      paintedAbout = about;
+      break;
+    default: {
+      const int seconds = additionalMenu.secondsRemaining(now);
+      if (entering || menu != paintedMenu || seconds != paintedMenuSeconds) {
+        fields.additionalMenu(menu, entering ? -1 : paintedMenu, seconds);
+        paintedMenuSeconds = seconds;
+      }
+      break;
     }
   }
-  paintedEqualizer = equalizer;
+  paintedItem = item;
   paintedMenu = menu;
 }
 
@@ -460,7 +493,7 @@ void render() {
   if (menu >= 0) drawMenu(menu, now);
   else {
     paintedMenu = paintedMenuSeconds = -1;
-    paintedEqualizer = false;
+    paintedItem = -1;
   }
 }
 
@@ -489,16 +522,25 @@ void handleEncoder() {
   if (gesture == ButtonEvent::Hold) {
     volumeAcceleration.reset();
     volumeEmphasis = false; volumeDirty = true;
-    if (additionalMenu.equalizerVisible()) additionalMenu.back(now);
+    if (additionalMenu.activeItem() >= 0) additionalMenu.back(now);
     else additionalMenu.open(now);
   }
   EncoderEvent event;
   for (unsigned count = 0; count < EncoderEvents::kCapacity && encoderEvents.pop(event); ++count) {
     const int direction = event.detent * SOMAPLAYER_ENCODER_DIRECTION;
-    if (additionalMenu.equalizerVisible()) {
+    const int item = additionalMenu.activeItem();
+    if (item >= 0) {
       additionalMenu.touch(now);
-      if (eqAvailable && additionalMenu.turnEqualizer(direction, now, desiredEq))
+      if (item == AdditionalMenu::Equalizer && eqAvailable && additionalMenu.turnEqualizer(direction, now, desiredEq))
         pendingEq = {nextId(), 0, 0, 0};
+      if (item == AdditionalMenu::Lighting && brightnessAvailable) {
+        const int brightness = std::clamp(desiredBrightness + direction * kBrightnessStep, kMinBrightness, kMaxBrightness);
+        if (brightness != desiredBrightness) {
+          desiredBrightness = brightness;
+          screen.setBrightness(brightness);
+          pendingBrightness = {nextId(), now, brightness, 0};
+        }
+      }
       continue;
     }
     if (additionalMenu.visible()) { additionalMenu.turn(direction, now); continue; }
@@ -508,12 +550,12 @@ void handleEncoder() {
     else { volumeChanged = now; volumeEmphasis = true; volumeDirty = true; queueVolume(); }
   }
   if (gesture == ButtonEvent::Tap) {
-    if (additionalMenu.equalizerVisible()) {
+    const int item = additionalMenu.activeItem();
+    if (item == AdditionalMenu::Equalizer) {
       additionalMenu.touch(now);
       if (eqAvailable && additionalMenu.pressEqualizer(now, desiredEq)) pendingEq = {nextId(), 0, 0, 0};
-    } else if (additionalMenu.selection() == AdditionalMenu::kEqualizerItem) {
-      additionalMenu.openEqualizer(now);
-    } else if (additionalMenu.visible()) additionalMenu.touch(now);
+    } else if (item >= 0) additionalMenu.back(now);
+    else if (additionalMenu.visible()) additionalMenu.openSelected(now);
     else if (connected) handleTap(now);
   }
   if (additionalMenu.idle(now) && !encoderButton.awaitingPress()) {
@@ -549,6 +591,9 @@ void loop() {
   if (connected && millis() - lastState >= 6000) {
     connected = false; controls.tuning = false; previewId = 0;
     pendingVolume.id = pendingSelect.id = pendingEq.id = 0; fullDirty = true;
+    pendingBrightness.tries = 0;
+    brightnessAvailable = false;
+    about = {};
     eqAvailable = eqActive = false;
     additionalMenu.stopEditing();
     volumeAcceleration.reset();
@@ -559,8 +604,12 @@ void loop() {
     if (pendingVolume.id && !pendingVolume.tries && millis() - lastVolumeSent >= 50) transmitPending(pendingVolume, "volume");
     if (eqAvailable && pendingEq.id && !pendingEq.tries && millis() - lastEqSent >= 50)
       transmitPending(pendingEq, "set_eq");
+    if (brightnessAvailable && pendingBrightness.id && !pendingBrightness.tries &&
+        (additionalMenu.activeItem() != AdditionalMenu::Lighting || millis() - pendingBrightness.sentAt >= kBrightnessSaveDelayMs))
+      transmitPending(pendingBrightness, "set_brightness");
     retry(pendingVolume, "volume"); retry(pendingSelect, "select");
     retry(pendingEq, "set_eq");
+    retry(pendingBrightness, "set_brightness");
     if (controls.tuning && millis() - controls.lastActivity >= 500 &&
         (previewStation != controls.candidate || millis() - lastPreviewSent >= 5000)) sendPreview();
   }

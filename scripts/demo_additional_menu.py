@@ -42,7 +42,8 @@ def main():
         ], check=True)
         subprocess.run([binary, ROOT / 'assets/stations/artwork.bin'], cwd=work, check=True)
         OUTPUT.mkdir(parents=True, exist_ok=True)
-        for name in ['menu-open', 'menu-scrolled', 'menu-countdown', 'menu-dismissed', 'equalizer-edit', 'eq-on']:
+        for name in ['menu-open', 'menu-scrolled', 'menu-countdown', 'menu-dismissed',
+                     'equalizer-edit', 'eq-on', 'lighting', 'about']:
             path = OUTPUT / f'{name}.png'
             with Image.open(work / f'{name}.ppm') as image:
                 image.save(path)

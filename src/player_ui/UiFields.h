@@ -46,6 +46,8 @@ class UiFields {
   void equalizerStatus(int x, int y, int width, bool active, uint16_t color, uint16_t background);
   void additionalMenu(int selection, int previous, int secondsRemaining);
   void equalizerMenu(const EqualizerMenuView &view, const EqualizerMenuView *previous);
+  void lightingMenu(int brightness, bool full);
+  void aboutMenu(const AboutMenuView &view, const AboutMenuView *previous);
   void label(int16_t x, int16_t y, const char *text, uint8_t size, uint16_t color, uint16_t background);
   void wrapped(int16_t x, int16_t y, int16_t width, const char *text, unsigned rows, uint8_t size,
                uint16_t color, uint16_t background);

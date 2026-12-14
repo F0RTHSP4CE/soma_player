@@ -5,6 +5,7 @@
 #include "ParallelDisplay.h"
 #include "StationArtwork.h"
 #include "StationPresets.h"
+#include <ArduinoJson.h>
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -20,6 +21,9 @@ using Frame = std::array<uint16_t, kWidth * kHeight>;
 Frame frame{};
 std::ifstream artworkFile;
 int reportedBass = 0;
+int reportedBrightness = 75;
+int appliedBrightness = 100;
+bool wifiOnline = true;
 
 void capture(const char *name) {
   std::ofstream out(name, std::ios::binary);
@@ -42,8 +46,10 @@ void checkCountdownChange(const Frame &before) {
 }
 
 void feedState() {
-  host::serialIn = R"({"v":1,"type":"state","station":"groovesalad","volume":10,"status":"playing","wifi":true,"rssi":-63,"eq":[)" +
-                   std::to_string(reportedBass) + ",0,0]}\n";
+  host::serialIn = R"({"v":1,"type":"state","station":"groovesalad","volume":10,"status":"playing","eq":[)" +
+                   std::to_string(reportedBass) + R"(,0,0],"brightness":)" + std::to_string(reportedBrightness);
+  host::serialIn += wifiOnline ? R"(,"wifi":true,"rssi":-63,"ssid":"Studio Wi-Fi","ip":"192.0.2.42")" : R"(,"wifi":false)";
+  host::serialIn += R"(,"mac":"02:53:4F:4D:41:01"})" "\n";
   host::serialRead = 0;
 }
 
@@ -93,6 +99,7 @@ void openMenu() {
 }
 
 uint16_t ParallelDisplay::begin() { ready_ = true; return 0; }
+void ParallelDisplay::setBrightness(uint8_t percent) { appliedBrightness = percent; }
 size_t ParallelDisplay::write(uint8_t byte) { return Adafruit_GFX::write(byte); }
 void ParallelDisplay::drawPixel(int16_t x, int16_t y, uint16_t color) {
   if (x >= 0 && x < kWidth && y >= 0 && y < kHeight) frame[y * kWidth + x] = color;
@@ -132,6 +139,7 @@ int main(int argc, char **argv) {
   feedState();
   host::serialIn += R"({"v":1,"type":"track","station":"groovesalad","id":0,"metadata":"fresh","title":"A Soft Place to Land","artist":"Night Tapes"})" "\n";
   advance(80);
+  assert(appliedBrightness == reportedBrightness);
   const auto listening = frame;
 
   reportedBass = 4;
@@ -173,19 +181,18 @@ int main(int argc, char **argv) {
   capture("menu-countdown.ppm");
   turn(true);
   advance(100);
-  assert(frame != lastTile && frame != secondTile);
+  assert(frame == lastTile);
   turn(true);
   advance(100);
-  assert(frame == lastTile);
+  assert(frame == firstTile);
   advance(AdditionalMenu::kIdleMs - 102);
-  checkCountdownChange(lastTile);
+  checkCountdownChange(firstTile);
   advance(45);
   assert(frame == listening);
   assert(host::serialOut.find(R"("type":"volume")") == std::string::npos);
   capture("menu-dismissed.ppm");
 
   openMenu();
-  turn(false);
   tap();
   const auto equalizer = frame;
   assert(equalizer != lastTile && equalizer != listening);
@@ -214,6 +221,46 @@ int main(int argc, char **argv) {
   assert(!eqHeaderHasInk(270, 345));
   assert(host::serialOut.find(R"("type":"volume")") == std::string::npos);
   openMenu();
+  assert(frame == firstTile);
+
+  turn(true);
+  tap();
+  const auto lighting = frame;
+  turn(false);
+  turn(false);
+  advance(80);
+  assert(appliedBrightness == 65 && frame != lighting);
+  assert(host::serialOut.find(R"("type":"set_brightness")") == std::string::npos);
+  capture("lighting.ppm");
+  advance(300);
+  const auto commandType = host::serialOut.find(R"("type":"set_brightness")");
+  assert(commandType != std::string::npos);
+  assert(host::serialOut.find(R"("type":"set_brightness")", commandType + 1) == std::string::npos);
+  const auto commandStart = host::serialOut.rfind('\n', commandType) + 1;
+  StaticJsonDocument<256> request;
+  assert(!deserializeJson(request, host::serialOut.c_str() + commandStart));
+  assert(request["value"] == 65);
+  reportedBrightness = request["value"];
+  feedState();
+  host::serialIn = R"({"v":1,"type":"ack","id":)" + std::to_string(request["id"].as<unsigned>()) + "}\n" + host::serialIn;
+  advance(45);
+  assert(appliedBrightness == 65);
+  tap();
+  assert(frame == secondTile);
+
+  turn(true);
+  tap();
+  const auto onlineAbout = frame;
+  capture("about.ppm");
+  wifiOnline = false;
+  feedState();
+  advance(45);
+  assert(frame != onlineAbout);
+  wifiOnline = true;
+  feedState();
+  advance(45);
+  assert(frame == onlineAbout);
+  openMenu();
   assert(frame == lastTile);
   advance(AdditionalMenu::kIdleMs + 50);
   assert(frame == listening);
@@ -235,6 +282,8 @@ int main(int argc, char **argv) {
   advance(1200);
   checkCountdownChange(tuningMenu);
   tap();
+  assert(frame != tuningMenu);
+  tap();
   assert(frame == tuningMenu);
   assert(host::serialOut.find(R"("type":"select")") == std::string::npos);
   advance(AdditionalMenu::kIdleMs + 50);
@@ -242,5 +291,5 @@ int main(int argc, char **argv) {
   const auto command = host::serialOut.find(R"("type":"select")");
   assert(command != std::string::npos);
   assert(host::serialOut.find(R"("station":"dronezone")", command) < host::serialOut.find('\n', command));
-  std::puts("PASS: menu wrapping, countdown, EQ adjustment, confirmed EQ status, screen restoration and tuning taps");
+  std::puts("PASS: menu wrapping, countdown, EQ, display brightness, live network details, screen restoration and tuning taps");
 }

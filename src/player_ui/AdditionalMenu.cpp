@@ -1,22 +1,17 @@
 #include "AdditionalMenu.h"
+#include "PlayerProtocol.h"
 #include "UiFields.h"
 #include <cstdio>
 
 namespace {
 constexpr int kX = 12, kY = 46, kWidth = 456, kHeight = 240;
-constexpr int kTileY = 110, kTileWidth = 96, kTileHeight = 150, kTileGap = 8;
+constexpr int kTileY = 110, kTileWidth = 128, kTileHeight = 150, kTileGap = 12;
+constexpr int kContentX = kX + 24, kContentWidth = kWidth - 48;
 constexpr int kEqRowWidth = 408, kEqRowHeight = 36, kEqRowPitch = 42;
 constexpr uint16_t kAmber = 0xED28, kIvory = 0xEF5D;
 constexpr uint16_t kBg = 0x1082, kPanel = 0x18E3, kTile = 0x2124, kTileOutline = 0x4208;
 constexpr uint16_t kSelectedTile = 0x3945, kIcon = 0xBDF6;
 static_assert(kTileWidth * kTileHeight <= FieldCanvas::kPixels, "Menu tile must fit the field canvas");
-
-void displayIcon(FieldCanvas &canvas, int x, int y, uint16_t ink, uint16_t background) {
-  canvas.fillRoundRect(x - 24, y - 21, 48, 34, 5, ink);
-  canvas.fillRoundRect(x - 20, y - 17, 40, 26, 2, background);
-  canvas.fillRect(x - 2, y + 13, 4, 8, ink);
-  canvas.fillRoundRect(x - 13, y + 20, 26, 4, 2, ink);
-}
 
 void lightingIcon(FieldCanvas &canvas, int x, int y, uint16_t ink, uint16_t background) {
   canvas.fillCircle(x, y, 13, ink);
@@ -51,11 +46,11 @@ struct Tile {
   void (*icon)(FieldCanvas &, int, int, uint16_t, uint16_t);
 };
 constexpr Tile kTiles[AdditionalMenu::kItemCount] = {
-    {"Display", displayIcon}, {"Lighting", lightingIcon}, {"About", aboutIcon}, {"Equalizer", equalizerIcon},
+    {"Equalizer", equalizerIcon}, {"Lighting", lightingIcon}, {"About", aboutIcon},
 };
 
 void drawTile(ParallelDisplay &screen, FieldCanvas &canvas, int index, bool selected) {
-  const int x = kX + 24 + index * (kTileWidth + kTileGap);
+  const int x = kContentX + index * (kTileWidth + kTileGap);
   const uint16_t background = selected ? kSelectedTile : kTile;
   const uint16_t border = selected ? kAmber : kTileOutline;
   canvas.prepare(kTileWidth, kTileHeight, kPanel);
@@ -114,6 +109,19 @@ void drawEqualizerRow(ParallelDisplay &screen, FieldCanvas &canvas, int row, con
   }
   screen.blitRgb565(kX + 24, kY + 53 + row * kEqRowPitch, kEqRowWidth, kEqRowHeight, canvas.pixels());
 }
+
+void drawAboutCard(ParallelDisplay &screen, FieldCanvas &canvas, int x, int y, int width, int height,
+                   const char *label, const char *value, unsigned rows = 1) {
+  constexpr int inset = 12;
+  canvas.prepare(width, height, kTile);
+  canvas.drawRect(0, 0, width, height, kTileOutline);
+  const auto &font = typography::fieldFont(Field::MenuTimeout, 20);
+  ui::aa::draw(canvas, font, label, width, font.height, kIcon, kTile, false, inset, 3);
+  char formatted[128];
+  ui::aa::format(formatted, value, font, width - 2 * inset, rows);
+  ui::aa::draw(canvas, font, formatted, width, font.height, kIvory, kTile, false, inset, 19);
+  screen.blitRgb565(x, y, width, height, canvas.pixels());
+}
 }
 
 void UiFields::equalizerStatus(int x, int y, int width, bool active, uint16_t color, uint16_t background) {
@@ -169,4 +177,65 @@ void UiFields::equalizerMenu(const EqualizerMenuView &view, const EqualizerMenuV
       drawEqualizerRow(screen_, canvas_, row, view);
     }
   }
+}
+
+void UiFields::lightingMenu(int brightness, bool full) {
+  if (full) {
+    screen_.fillRect(kX, kY, kWidth, kHeight, kPanel);
+    screen_.drawRect(kX, kY, kWidth, kHeight, kAmber);
+    label(kContentX, kY + 14, "Lighting", 3, kIvory, kPanel);
+    text(Field::Footer, 16, 296, 448, typography::kFooterHeight,
+         brightness < 0 ? "PRESS Back" : "TURN Adjust     PRESS Back", 1, kIvory, kBg);
+  }
+  if (brightness < 0) {
+    label(kContentX, kY + 67, "Display brightness unavailable", 2, kIcon, kPanel);
+    return;
+  }
+
+  constexpr int height = 58, width = 400, inset = 20;
+  canvas_.prepare(width, height, kTile);
+  canvas_.drawRect(0, 0, width, height, kTileOutline);
+  const auto &font = typography::labelFont(2);
+  ui::aa::draw(canvas_, font, "Display brightness", width, font.height, kIvory, kTile, false, inset, 16);
+  char percent[8];
+  std::snprintf(percent, sizeof(percent), "%d%%", brightness);
+  const int percentWidth = ui::aa::width(font, percent, std::strlen(percent), width);
+  ui::aa::draw(canvas_, font, percent, width, font.height, kAmber, kTile, false, width - inset - percentWidth, 16);
+  screen_.blitRgb565(kContentX + 4, kY + 67, width, height, canvas_.pixels());
+
+  constexpr int sliderHeight = 48, start = inset + 8, end = width - start;
+  constexpr int trackY = 15;
+  const int position = start + (end - start) * (brightness - player::kMinBrightness) /
+      (player::kMaxBrightness - player::kMinBrightness);
+  canvas_.prepare(width, sliderHeight, kPanel);
+  canvas_.fillRoundRect(start, trackY - 3, end - start + 1, 7, 3, kTileOutline);
+  if (position > start) canvas_.fillRoundRect(start, trackY - 3, position - start + 1, 7, 3, kAmber);
+  canvas_.fillCircle(position, trackY, 8, kAmber);
+  canvas_.fillCircle(position, trackY, 4, kIvory);
+  const auto &tickFont = typography::fieldFont(Field::MenuTimeout, 20);
+  char minimum[8], maximum[8];
+  std::snprintf(minimum, sizeof(minimum), "%d%%", player::kMinBrightness);
+  std::snprintf(maximum, sizeof(maximum), "%d%%", player::kMaxBrightness);
+  const int maxWidth = ui::aa::width(tickFont, maximum, std::strlen(maximum), width);
+  ui::aa::draw(canvas_, tickFont, minimum, width, tickFont.height, kIcon, kPanel, false, start - 8, 26);
+  ui::aa::draw(canvas_, tickFont, maximum, width, tickFont.height, kIcon, kPanel, false, end + 8 - maxWidth, 26);
+  screen_.blitRgb565(kContentX + 4, kY + 137, width, sliderHeight, canvas_.pixels());
+}
+
+void UiFields::aboutMenu(const AboutMenuView &view, const AboutMenuView *previous) {
+  constexpr int halfWidth = (kContentWidth - 8) / 2;
+  if (!previous) {
+    screen_.fillRect(kX, kY, kWidth, kHeight, kPanel);
+    screen_.drawRect(kX, kY, kWidth, kHeight, kAmber);
+    label(kContentX, kY + 14, "About", 3, kIvory, kPanel);
+    text(Field::Footer, 16, 296, 448, typography::kFooterHeight, "PRESS Back", 1, kIvory, kBg);
+    drawAboutCard(screen_, canvas_, kContentX, 102, kContentWidth, 45,
+                  "GitHub repository", "github.com/F0RTHSP4CE/soma_player");
+  }
+  if (!previous || std::strcmp(view.wifiName, previous->wifiName))
+    drawAboutCard(screen_, canvas_, kContentX, 154, kContentWidth, 59, "Wi-Fi name", view.wifiName, 2);
+  if (!previous || std::strcmp(view.ip, previous->ip))
+    drawAboutCard(screen_, canvas_, kContentX, 220, halfWidth, 45, "IP address", view.ip);
+  if (!previous || std::strcmp(view.mac, previous->mac))
+    drawAboutCard(screen_, canvas_, kContentX + halfWidth + 8, 220, halfWidth, 45, "MAC address", view.mac);
 }

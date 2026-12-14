@@ -126,8 +126,10 @@ If credentials are absent, both boards remain responsive: the display says
   turn to adjust in 1 dB steps from −6 to +6 dB, and press again to return to
   band selection. **Reset to flat** applies 0 dB to all three bands. Hold to
   return to the menu or leave the editor idle for 15 seconds to close it.
-  Settings take effect during playback, carry across stations and start flat
-  on ESP32 boot.
+  EQ adjustments take effect during playback. All three bands are saved together
+  in ESP32 flash, including a reset to flat, and restored before playback starts.
+  EQ settings carry across stations.
+  Missing or invalid saved settings fall back to 0 dB on all three bands.
 - Rotation uses a full-detent quadrature decoder: it uses the board’s confirmed `11` A/B
   phase (`SOMAPLAYER_ENCODER_DETENT_STATE=3`), emits only on complete cycles back
   to that phase, cancels contact bounce/partial reversals, and discards invalid
@@ -382,9 +384,10 @@ wifi, wifi_setup, connecting, buffering, playing, retry, credentials, error. An 
 command acceptance; `playing` means the prebuffer and muted decoder warmup have
 completed and software mute is released. It does not confirm physical audibility.
 The UI considers six seconds without a valid state to be link loss. UI restart
-cancels any abandoned preview and requests authoritative state. Startup defaults
-are compiled in; station/volume changes are not persisted across ESP32 power
-cycles. Wi-Fi settings are persisted separately through the USB console.
+cancels any abandoned preview and requests authoritative state. The ESP32 restores
+the saved station and EQ on boot and starts at the compiled startup volume. The
+ESP32 saves EQ changes before acknowledging them. Wi-Fi settings are managed
+through the USB console.
 
 ## Verification
 

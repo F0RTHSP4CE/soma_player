@@ -1,8 +1,11 @@
 #include "EqualizerProtocol.h"
+#include "EqualizerStorage.h"
 #include "RealtimeEqualizer.h"
 #include <cassert>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <vector>
 
 namespace {
 using player::EqualizerSettings;
@@ -119,6 +122,53 @@ void checkProtocol() {
     assert(!player::readEqualizer(doc.as<JsonVariantConst>(), decoded) && decoded == settings);
   }
 }
+
+struct EqStorage {
+  std::vector<int8_t> &flash;
+  bool writable = true;
+
+  size_t getBytes(const char *key, void *output, size_t capacity) const {
+    assert(!std::strcmp(key, "eq"));
+    if (flash.empty() || flash.size() > capacity) return 0;
+    std::memcpy(output, flash.data(), flash.size());
+    return flash.size();
+  }
+
+  size_t putBytes(const char *key, const void *input, size_t size) {
+    assert(!std::strcmp(key, "eq"));
+    if (!writable) return 0;
+    const auto *bytes = static_cast<const int8_t *>(input);
+    flash.assign(bytes, bytes + size);
+    return size;
+  }
+};
+
+void checkPersistence() {
+  std::vector<int8_t> flash;
+  const EqualizerSettings settings{{-6, 3, 6}};
+  {
+    EqStorage storage{flash};
+    assert(player::restoreEqualizer(storage).flat());
+    assert(player::saveEqualizer(storage, settings));
+  }
+  {
+    EqStorage storage{flash};
+    assert(player::restoreEqualizer(storage) == settings);
+    storage.writable = false;
+    assert(!player::saveEqualizer(storage, {}));
+    assert(player::restoreEqualizer(storage) == settings);
+    storage.writable = true;
+    assert(player::saveEqualizer(storage, {}));
+  }
+  EqStorage storage{flash};
+  assert(player::restoreEqualizer(storage).flat());
+  flash = {-6, 3};
+  assert(player::restoreEqualizer(storage).flat());
+  flash = {-6, 3, 6, 0};
+  assert(player::restoreEqualizer(storage).flat());
+  flash = {-6, 7, 6};
+  assert(player::restoreEqualizer(storage).flat());
+}
 }
 
 int main() {
@@ -126,5 +176,6 @@ int main() {
   checkBandResponses();
   checkTransitions();
   checkProtocol();
-  std::puts("EQ peak headroom, band response, stereo isolation, transition retries and UART validation passed.");
+  checkPersistence();
+  std::puts("EQ peak headroom, band response, stereo isolation, transition retries, UART validation and storage passed.");
 }

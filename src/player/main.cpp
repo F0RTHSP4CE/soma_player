@@ -11,6 +11,7 @@
 #include "HttpAudioSource.h"
 #include "I2sAudioOutput.h"
 #include "EqualizerProtocol.h"
+#include "EqualizerStorage.h"
 #include "PlayerProtocol.h"
 #include "StationStreams.generated.h"
 #include "Runtime.h"
@@ -36,28 +37,29 @@ HardwareSerial ui(1);
 LineReader receiver;
 uint32_t lastStateAt = 0;
 bool tasksReady = false;
-Preferences stationStorage;
-bool stationStorageReady = false;
+Preferences playbackStorage;
+bool playbackStorageReady = false;
 int savedStation = -1;
 
-void restoreStation() {
-  stationStorageReady = stationStorage.begin("somaplayer", false);
-  if (!stationStorageReady) {
-    wifiLog().println("[settings] Station storage unavailable; using startup station.");
+void restorePlaybackSettings() {
+  playbackStorageReady = playbackStorage.begin("somaplayer", false);
+  if (!playbackStorageReady) {
+    wifiLog().println("[settings] Playback storage unavailable. Using startup settings.");
     return;
   }
-  if (stationStorage.getType("station") != PT_STR) return;
-  const String id = stationStorage.getString("station", "");
+  playback.equalizer = restoreEqualizer(playbackStorage);
+  if (playbackStorage.getType("station") != PT_STR) return;
+  const String id = playbackStorage.getString("station", "");
   savedStation = stationIndex(id.c_str());
   if (savedStation >= 0) playback.station = savedStation;
 }
 
 void rememberStation(int station) {
-  if (!stationStorageReady || station == savedStation) return;
+  if (!playbackStorageReady || station == savedStation) return;
   // Store the stable station ID so catalog reordering cannot change the preset.
   const char *id = kStations[station].id;
-  if (stationStorage.putString("station", id) == strlen(id) &&
-      stationStorage.getString("station", "") == id) {
+  if (playbackStorage.putString("station", id) == strlen(id) &&
+      playbackStorage.getString("station", "") == id) {
     savedStation = station;
   } else {
     wifiLog().println("[settings] Could not save station; playback remains available.");
@@ -135,9 +137,17 @@ void handleLine(const char *line) {
   } else if (!strcmp(type, "set_eq")) {
     EqualizerSettings settings;
     if (!readEqualizer(doc["eq"], settings)) { sendAck(id, "invalid EQ settings"); return; }
-    portENTER_CRITICAL(&stateMux);
-    if (playback.equalizer != settings) { playback.equalizer = settings; ++playback.revision; }
-    portEXIT_CRITICAL(&stateMux);
+    if (getPlayback().equalizer != settings) {
+      if (!playbackStorageReady || !saveEqualizer(playbackStorage, settings)) {
+        wifiLog().println("[settings] Could not save EQ settings.");
+        sendAck(id, "could not save EQ settings");
+        return;
+      }
+      portENTER_CRITICAL(&stateMux);
+      playback.equalizer = settings;
+      ++playback.revision;
+      portEXIT_CRITICAL(&stateMux);
+    }
   } else if (!strcmp(type, "select")) {
     const int station = stationIndex(doc["station"] | "");
     if (station < 0) { sendAck(id, "unknown station"); return; }
@@ -325,7 +335,7 @@ void setup() {
   audioLogger = &wifiLog();
   wifiLog().println("\r\nSomaPlayer integrated I2S player: UART RX13/TX14, BCLK5/WS6/DATA7");
   wifiConsoleBegin(kWifiSsid, kWifiPassword);
-  restoreStation();
+  restorePlaybackSettings();
   WiFi.persistent(false); WiFi.mode(WIFI_STA); WiFi.setSleep(false); WiFi.setAutoReconnect(false);
   // Decode on core 1 above Arduino loop priority. HTTPS work stays on core 0.
   tasksReady = xTaskCreatePinnedToCore(audioTask, "audio", 16384, nullptr, 2, nullptr, 1) == pdPASS;

@@ -1,14 +1,26 @@
 #pragma once
 
 #include <cstdint>
+#include "EqualizerSettings.h"
+
+struct EqualizerMenuView {
+  int selection = 0;
+  bool editing = false;
+  bool available = false;
+  player::EqualizerSettings settings;
+};
 
 class AdditionalMenu {
  public:
-  static constexpr int kItemCount = 3;
+  static constexpr int kItemCount = 4;
+  static constexpr int kEqualizerItem = 3;
+  static constexpr int kResetItem = player::EqualizerSettings::kBands;
   static constexpr uint32_t kIdleMs = 5000;
+  static constexpr uint32_t kEqualizerIdleMs = 15000;
 
   int selection() const { return selection_; }
   bool visible() const { return selection_ >= 0; }
+  bool equalizerVisible() const { return equalizer_; }
   void open(uint32_t now) {
     if (!visible()) selection_ = 0;
     touch(now);
@@ -18,14 +30,55 @@ class AdditionalMenu {
     selection_ = (selection_ + detent + kItemCount) % kItemCount;
     touch(now);
   }
+  void openEqualizer(uint32_t now) {
+    equalizer_ = true;
+    band_ = 0;
+    editing_ = false;
+    touch(now);
+  }
+  void back(uint32_t now) {
+    equalizer_ = editing_ = false;
+    touch(now);
+  }
+  bool turnEqualizer(int detent, uint32_t now, player::EqualizerSettings &settings) {
+    touch(now);
+    if (!editing_) {
+      band_ = (band_ + detent + kResetItem + 1) % (kResetItem + 1);
+      return false;
+    }
+    const int next = settings.db[band_] + detent;
+    if (!player::EqualizerSettings::validDb(next)) return false;
+    settings.db[band_] = next;
+    return true;
+  }
+  bool pressEqualizer(uint32_t now, player::EqualizerSettings &settings) {
+    touch(now);
+    if (band_ != kResetItem) {
+      editing_ = !editing_;
+      return false;
+    }
+    const bool changed = !settings.flat();
+    settings = {};
+    return changed;
+  }
+  void stopEditing() { editing_ = false; }
+  EqualizerMenuView equalizerView(bool available, player::EqualizerSettings settings) const {
+    return {band_, editing_, available, settings};
+  }
   int secondsRemaining(uint32_t now) const {
     const uint32_t elapsed = now - lastActivity_;
     return elapsed >= kIdleMs ? 0 : (kIdleMs - elapsed + 999) / 1000;
   }
-  bool idle(uint32_t now) const { return visible() && now - lastActivity_ >= kIdleMs; }
-  void close() { selection_ = -1; }
+  bool idle(uint32_t now) const {
+    return visible() && now - lastActivity_ >= (equalizer_ ? kEqualizerIdleMs : kIdleMs);
+  }
+  void close() {
+    selection_ = -1;
+    equalizer_ = editing_ = false;
+  }
 
  private:
-  int selection_ = -1;
+  int selection_ = -1, band_ = 0;
   uint32_t lastActivity_ = 0;
+  bool equalizer_ = false, editing_ = false;
 };

@@ -1,6 +1,7 @@
 #pragma once
 #include <Arduino.h>
 #include <freertos/FreeRTOS.h>
+#include "EqualizerSettings.h"
 #include "StationPresets.h"
 #include "TrackMetadata.h"
 
@@ -9,6 +10,7 @@ enum class PlaybackStatus { Starting, Wifi, WifiSetup, Connecting, Buffering, Pl
 struct PlaybackState {
   int station = kStartupStation;
   int volume = kStartupVolume;
+  EqualizerSettings equalizer;
   PlaybackStatus status = PlaybackStatus::Starting;
   bool wifi = false;
   uint32_t revision = 1;

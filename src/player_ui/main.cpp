@@ -5,6 +5,7 @@
 #include "ParallelDisplay.h"
 #include "StationArtwork.h"
 #include "PlayerProtocol.h"
+#include "EqualizerProtocol.h"
 #include "DetentEncoder.h"
 #include "EncoderEvents.h"
 #include "EncoderButton.h"
@@ -33,7 +34,14 @@ int paintedCountdown = -1;
 int paintedWifiSignal = -2;
 int paintedMenu = -1;
 int paintedMenuSeconds = -1;
+bool paintedEqualizer = false;
+bool paintedEqActive = false;
+EqualizerMenuView paintedEqView;
 bool paintedVolumePopup = false;
+constexpr int kHeaderY = 12;
+constexpr int kStatusX = 146, kStatusWidth = 122;
+constexpr int kEqStatusX = 286, kEqStatusWidth = 59;
+constexpr int kVolumeX = kEqStatusX + kEqStatusWidth, kVolumeWidth = 89;
 constexpr uint32_t kVolumePopupMs = 3000;
 constexpr uint16_t kPopupBg = 0x18E3;
 constexpr int kPopupWidth = 448, kPopupHeight = 84;
@@ -56,9 +64,12 @@ int wifiRssi = -127;
 uint32_t sequence = 0, lastState = 0, lastQuery = 0, lastPreviewSent = 0;
 uint32_t previewId = 0, volumeChanged = 0, lastRender = 0;
 uint32_t lastVolumeSent = 0;
+uint32_t lastEqSent = 0;
 int previewStation = -1;
 bool fullDirty = true, infoDirty = true, volumeDirty = true, volumeEmphasis = false;
 bool tuningSelectionDirty = false;
+bool eqAvailable = false, eqActive = false;
+EqualizerSettings desiredEq;
 struct DisplayTrack {
   char title[kTitleBytes] = {}, artist[kArtistBytes] = {}, status[16] = "loading";
   uint32_t receivedAt = 0, ageAtReceipt = 0;
@@ -67,7 +78,7 @@ struct Pending {
   uint32_t id = 0, sentAt = 0;
   int value = 0;
   unsigned tries = 0;
-} pendingVolume, pendingSelect;
+} pendingVolume, pendingSelect, pendingEq;
 
 uint8_t encoderState() {
   return ((GPIOA->IDR & GPIO_PIN_8) ? 2 : 0) | ((GPIOC->IDR & GPIO_PIN_9) ? 1 : 0);
@@ -85,12 +96,14 @@ void simple(const char *type) {
   doc["v"] = kProtocolVersion; doc["type"] = type; doc["id"] = nextId(); send(doc);
 }
 void transmitPending(Pending &pending, const char *type) {
-  StaticJsonDocument<192> doc;
+  StaticJsonDocument<JSON_OBJECT_SIZE(4) + JSON_ARRAY_SIZE(EqualizerSettings::kBands)> doc;
   doc["v"] = kProtocolVersion; doc["type"] = type; doc["id"] = pending.id;
   if (!strcmp(type, "volume")) doc["value"] = pending.value;
+  else if (!strcmp(type, "set_eq")) writeEqualizer(doc, desiredEq);
   else doc["station"] = kStations[pending.value].id;
   send(doc); pending.sentAt = millis(); ++pending.tries;
   if (!strcmp(type, "volume")) lastVolumeSent = pending.sentAt;
+  else if (!strcmp(type, "set_eq")) lastEqSent = pending.sentAt;
 }
 void queueVolume() {
   pendingVolume = {nextId(), 0, controls.desiredVolume, 0};
@@ -127,6 +140,15 @@ void receive() {
           doc["volume"].as<int>() > 100 || !doc["status"].is<const char *>() || !doc["wifi"].is<bool>()) continue;
       lastState = millis(); haveState = true;
       if (!connected) { connected = true; fullDirty = true; }
+      EqualizerSettings reportedEq;
+      eqAvailable = readEqualizer(doc["eq"], reportedEq);
+      eqActive = eqAvailable && !reportedEq.flat();
+      if (!eqAvailable) {
+        additionalMenu.stopEditing();
+        pendingEq.id = 0;
+      } else if (!pendingEq.id) {
+        desiredEq = reportedEq;
+      }
       if (!pendingSelect.id || pendingSelect.value == station) {
         if (station != currentStation) { currentStation = station; fullDirty = true; }
         if (strcmp(playbackStatus, doc["status"])) { copyText(playbackStatus, doc["status"]); infoDirty = true; }
@@ -156,6 +178,7 @@ void receive() {
       const uint32_t id = doc["id"] | 0U;
       if (id && id == pendingVolume.id) pendingVolume.id = 0;
       if (id && id == pendingSelect.id) { pendingSelect.id = 0; infoDirty = true; }
+      if (id && id == pendingEq.id) pendingEq.id = 0;
       if (!strcmp(type, "error")) { simple("get_state"); infoDirty = true; }
     }
   }
@@ -195,6 +218,7 @@ void newLayout() {
   paintedVolumePopup = false;
   paintedCountdown = -1;
   paintedWifiSignal = -2;
+  paintedEqActive = false;
 }
 void drawTrackFields(bool tuning, const char *title, const char *artist,
                      bool hasTrack, bool stale) {
@@ -275,7 +299,8 @@ const char *statusLabel() {
 }
 void drawInfo() {
   if (connected && controls.tuning) { drawTuningInfo(); return; }
-  field(Field::Status, 156, 12, 154, typography::kHeaderHeight, connected ? statusLabel() : "", 1, kAmber);
+  field(Field::Status, kStatusX, kHeaderY, kStatusWidth, typography::kHeaderHeight,
+        connected ? statusLabel() : "", 1, kAmber);
   field(Field::Station, 152, 50, 316, typography::kHeaderHeight, connected ? kStations[currentStation].name : haveState ? "Player link lost" : "Starting radio...", 1, connected ? kWhite : kAmber);
   const auto &track = trackCache[currentStation];
   const bool hasTrack = track.title[0] || track.artist[0];
@@ -288,15 +313,27 @@ void drawInfo() {
     drawTrackFields(false, title, artist, connected && hasTrack, connected && hasTrack && isStale(track));
     field(Field::Description, 16, typography::kDescriptionY, 448, typography::kDescriptionHeight, connected || haveState ? kStationDescriptions[currentStation] : "", 3, kDescription);
   }
-  field(Field::Footer, 16, 296, 448, typography::kFooterHeight,
-        connected ? "PRESS Tune   HOLD Menu   TURN Volume" : "Waiting for player connection");
+  if (connected) {
+    field(Field::Footer, 16, 296, 160, typography::kFooterHeight, "HOLD Menu");
+    field(Field::FooterRight, 176, 296, 288, typography::kFooterHeight, "PRESS Tune   TURN Volume");
+  } else {
+    field(Field::Footer, 16, 296, 448, typography::kFooterHeight, "Waiting for player connection");
+    fields.invalidate(Field::FooterRight);
+  }
 }
+void drawEqStatus() {
+  if (eqActive == paintedEqActive) return;
+  fields.equalizerStatus(kEqStatusX, kHeaderY, kEqStatusWidth, eqActive, kAmber, kBg);
+  paintedEqActive = eqActive;
+}
+
 void drawVolume() {
   if (controls.tuning) return;
   const int volume = connected ? controls.desiredVolume : -1;
   char text[20] = {};
   if (connected) snprintf(text, sizeof(text), volume ? "VOL %d%%" : "MUTED", volume);
-  field(Field::Volume, 314, 12, 114, typography::kHeaderHeight, text, 1, volumeEmphasis ? kAmber : kWhite);
+  field(Field::Volume, kVolumeX, kHeaderY, kVolumeWidth, typography::kHeaderHeight,
+        text, 1, volumeEmphasis ? kAmber : kWhite);
   if (!connected || !volumeEmphasis) return;
   if (!paintedVolumePopup) {
     screen.fillRect(kPopupX - kPopupGutter, kPopupY - kPopupGutter,
@@ -347,26 +384,45 @@ void drawTuningCountdown(int width) {
   else if (width < previous) screen.fillRect(width, 36, previous - width, 6, kBg);
   paintedCountdown = width;
 }
+void drawMenu(int menu, uint32_t now) {
+  const bool equalizer = additionalMenu.equalizerVisible();
+  if (equalizer) {
+    const auto view = additionalMenu.equalizerView(eqAvailable, desiredEq);
+    if (!paintedEqualizer || view.selection != paintedEqView.selection ||
+        view.editing != paintedEqView.editing || view.available != paintedEqView.available ||
+        view.settings != paintedEqView.settings) {
+      fields.equalizerMenu(view, paintedEqualizer ? &paintedEqView : nullptr);
+      paintedEqView = view;
+    }
+  } else {
+    const int seconds = additionalMenu.secondsRemaining(now);
+    if (paintedEqualizer || menu != paintedMenu || seconds != paintedMenuSeconds) {
+      fields.additionalMenu(menu, paintedEqualizer ? -1 : paintedMenu, seconds);
+      paintedMenuSeconds = seconds;
+    }
+  }
+  paintedEqualizer = equalizer;
+  paintedMenu = menu;
+}
+
 void render() {
   const uint32_t now = millis();
   if (now - lastRender < 40) return;
   const int menu = additionalMenu.selection();
-  const int menuSeconds = menu >= 0 ? additionalMenu.secondsRemaining(now) : -1;
   if (menu >= 0 && paintedMenu >= 0) {
-    if (menu != paintedMenu || menuSeconds != paintedMenuSeconds) {
-      fields.additionalMenu(menu, paintedMenu, menuSeconds);
-      paintedMenu = menu;
-      paintedMenuSeconds = menuSeconds;
-      lastRender = now;
-    }
+    if (!tuningLayout) drawEqStatus();
+    drawMenu(menu, now);
+    lastRender = now;
     return;
   }
   const bool tuning = connected && controls.tuning;
   const int countdown = tuning ? countdownWidth(now) : -1;
   const bool countdownDirty = tuning && countdown != paintedCountdown;
+  const bool eqDirty = !tuning && eqActive != paintedEqActive;
   static uint32_t lastAgeCheck = 0;
   if (now - lastAgeCheck >= 1000) { lastAgeCheck = now; infoDirty = true; }
-  if (!(fullDirty || tuningSelectionDirty || infoDirty || volumeDirty || countdownDirty || menu != paintedMenu)) return;
+  if (!(fullDirty || tuningSelectionDirty || infoDirty || volumeDirty || countdownDirty || eqDirty ||
+        menu != paintedMenu)) return;
   lastRender = now;
   const bool changedLayout = !haveLayout || tuningLayout != tuning || paintedMenu >= 0;
   if (changedLayout) {
@@ -396,13 +452,16 @@ void render() {
   if (fullDirty) volumeDirty = true;
   if (infoDirty) drawInfo();
   if (volumeDirty) drawVolume();
+  if (!tuning) drawEqStatus();
   drawWifiSignal();
   if (tuning) drawTuningCountdown(countdown);
   fullDirty = infoDirty = volumeDirty = false;
   tuningSelectionDirty = false;
-  if (menu >= 0) fields.additionalMenu(menu, paintedMenu, menuSeconds);
-  paintedMenu = menu;
-  paintedMenuSeconds = menuSeconds;
+  if (menu >= 0) drawMenu(menu, now);
+  else {
+    paintedMenu = paintedMenuSeconds = -1;
+    paintedEqualizer = false;
+  }
 }
 
 void handleTap(uint32_t now) {
@@ -430,11 +489,18 @@ void handleEncoder() {
   if (gesture == ButtonEvent::Hold) {
     volumeAcceleration.reset();
     volumeEmphasis = false; volumeDirty = true;
-    additionalMenu.open(now);
+    if (additionalMenu.equalizerVisible()) additionalMenu.back(now);
+    else additionalMenu.open(now);
   }
   EncoderEvent event;
   for (unsigned count = 0; count < EncoderEvents::kCapacity && encoderEvents.pop(event); ++count) {
     const int direction = event.detent * SOMAPLAYER_ENCODER_DIRECTION;
+    if (additionalMenu.equalizerVisible()) {
+      additionalMenu.touch(now);
+      if (eqAvailable && additionalMenu.turnEqualizer(direction, now, desiredEq))
+        pendingEq = {nextId(), 0, 0, 0};
+      continue;
+    }
     if (additionalMenu.visible()) { additionalMenu.turn(direction, now); continue; }
     if (!connected) { volumeAcceleration.reset(); continue; }
     controls.turnDetent(direction, event.micros, now, volumeAcceleration);
@@ -442,7 +508,12 @@ void handleEncoder() {
     else { volumeChanged = now; volumeEmphasis = true; volumeDirty = true; queueVolume(); }
   }
   if (gesture == ButtonEvent::Tap) {
-    if (additionalMenu.visible()) additionalMenu.touch(now);
+    if (additionalMenu.equalizerVisible()) {
+      additionalMenu.touch(now);
+      if (eqAvailable && additionalMenu.pressEqualizer(now, desiredEq)) pendingEq = {nextId(), 0, 0, 0};
+    } else if (additionalMenu.selection() == AdditionalMenu::kEqualizerItem) {
+      additionalMenu.openEqualizer(now);
+    } else if (additionalMenu.visible()) additionalMenu.touch(now);
     else if (connected) handleTap(now);
   }
   if (additionalMenu.idle(now) && !encoderButton.awaitingPress()) {
@@ -477,14 +548,19 @@ void loop() {
   receive();
   if (connected && millis() - lastState >= 6000) {
     connected = false; controls.tuning = false; previewId = 0;
-    pendingVolume.id = pendingSelect.id = 0; fullDirty = true;
+    pendingVolume.id = pendingSelect.id = pendingEq.id = 0; fullDirty = true;
+    eqAvailable = eqActive = false;
+    additionalMenu.stopEditing();
     volumeAcceleration.reset();
   }
   handleEncoder();
   if (millis() - lastQuery >= 2000) { lastQuery = millis(); simple("get_state"); }
   if (connected) {
     if (pendingVolume.id && !pendingVolume.tries && millis() - lastVolumeSent >= 50) transmitPending(pendingVolume, "volume");
+    if (eqAvailable && pendingEq.id && !pendingEq.tries && millis() - lastEqSent >= 50)
+      transmitPending(pendingEq, "set_eq");
     retry(pendingVolume, "volume"); retry(pendingSelect, "select");
+    retry(pendingEq, "set_eq");
     if (controls.tuning && millis() - controls.lastActivity >= 500 &&
         (previewStation != controls.candidate || millis() - lastPreviewSent >= 5000)) sendPreview();
   }

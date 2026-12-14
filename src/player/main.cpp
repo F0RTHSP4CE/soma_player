@@ -10,6 +10,7 @@
 #include <cstring>
 #include "HttpAudioSource.h"
 #include "I2sAudioOutput.h"
+#include "EqualizerProtocol.h"
 #include "PlayerProtocol.h"
 #include "StationStreams.generated.h"
 #include "Runtime.h"
@@ -95,6 +96,7 @@ void sendState() {
   StaticJsonDocument<384> doc;
   doc["v"] = kProtocolVersion; doc["type"] = "state"; doc["revision"] = state.revision;
   doc["station"] = kStations[state.station].id; doc["volume"] = state.volume;
+  writeEqualizer(doc, state.equalizer);
   doc["status"] = tasksReady ? statusName(state.status) : "error"; doc["wifi"] = state.wifi;
   if (state.wifi && WiFi.status() == WL_CONNECTED) doc["rssi"] = int(WiFi.RSSI());
   else doc["rssi"] = nullptr;
@@ -129,6 +131,12 @@ void handleLine(const char *line) {
     }
     portENTER_CRITICAL(&stateMux);
     if (playback.volume != doc["value"].as<int>()) { playback.volume = doc["value"].as<int>(); ++playback.revision; }
+    portEXIT_CRITICAL(&stateMux);
+  } else if (!strcmp(type, "set_eq")) {
+    EqualizerSettings settings;
+    if (!readEqualizer(doc["eq"], settings)) { sendAck(id, "invalid EQ settings"); return; }
+    portENTER_CRITICAL(&stateMux);
+    if (playback.equalizer != settings) { playback.equalizer = settings; ++playback.revision; }
     portEXIT_CRITICAL(&stateMux);
   } else if (!strcmp(type, "select")) {
     const int station = stationIndex(doc["station"] | "");
@@ -186,6 +194,9 @@ void audioTask(void *) {
   std::unique_ptr<StreamMetadata> streamMetadata(new StreamMetadata());
   int active = -1, relay = 0, appliedVolume = -1;
   uint32_t nextAttempt = 0, lastStats = 0;
+#ifdef SOMAPLAYER_PROFILE_EQ
+  uint32_t lastService = 0, maxServiceGap = 0;
+#endif
   bool clockStarted = false, wasConnected = false;
   auto stop = [&]() {
     output.setMuted(true);
@@ -193,6 +204,9 @@ void audioTask(void *) {
     decoder.reset(); output.stop(); buffered.reset(); source.reset();
     gate.reset(millis());
     streamMetadata->reset();
+#ifdef SOMAPLAYER_PROFILE_EQ
+    lastService = maxServiceGap = 0;
+#endif
   };
   for (;;) {
     const auto desired = getPlayback();
@@ -202,6 +216,7 @@ void audioTask(void *) {
     if (appliedVolume != desired.volume) {
       output.SetGain(desired.volume / 100.0f); appliedVolume = desired.volume;
     }
+    output.setEqualizer(desired.equalizer);
     const uint32_t now = millis();
     wifiNetworkTick(now);
     if (wifiSetupActive() || !wifiCredentialsAvailable()) {
@@ -221,6 +236,12 @@ void audioTask(void *) {
     wasConnected = true;
     if (!clockStarted) { configTime(0, 0, "pool.ntp.org", "time.google.com"); clockStarted = true; }
     if (buffered) {
+#ifdef SOMAPLAYER_PROFILE_EQ
+      const uint32_t service = micros();
+      if (gate.playing() && lastService && service - lastService > maxServiceGap)
+        maxServiceGap = service - lastService;
+      lastService = gate.playing() ? service : 0;
+#endif
       bool healthy = buffered->loop();
       size_t queued = buffered->getFillLevel();
       if (healthy && gate.needsRefill(queued)) {
@@ -264,9 +285,13 @@ void audioTask(void *) {
         stop(); setStatus(PlaybackStatus::Retry, true, active); nextAttempt = millis() + 5000;
       } else if (now - lastStats >= 3000) {
         lastStats = now;
-        wifiLog().printf("[player] %s RSSI=%ddBm volume=%d rate=%u frames=%u DMA-starvations=%u buffer=%u muted=%u heap=%u\r\n",
+        wifiLog().printf("[player] %s RSSI=%ddBm volume=%d rate=%u frames=%u DMA-starvations=%u EQ-clips=%u buffer=%u muted=%u heap=%u\r\n",
                       kStations[active].id, int(WiFi.RSSI()), appliedVolume, output.sampleRate(), output.submittedSamples(),
-                      output.starvations(), unsigned(queued), output.muted(), ESP.getFreeHeap());
+                      output.starvations(), output.eqClips(), unsigned(queued), output.muted(), ESP.getFreeHeap());
+#ifdef SOMAPLAYER_PROFILE_EQ
+        output.logEqualizerProfile(maxServiceGap);
+        maxServiceGap = 0;
+#endif
       }
       vTaskDelay(1); continue;
     }

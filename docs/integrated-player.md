@@ -99,8 +99,9 @@ If credentials are absent, both boards remain responsive: the display says
   faster turns use 3%, 5%, or 10%. The first detent after a pause or direction
   reversal stays at 1%. Tuning always moves exactly one station per detent.
   Zero is mute. The existing audio adapter applies its fixed-point gain precision.
-  The volume readout stays at the right of the Listening header, with playback
-  status shifted left. Rotation opens a bordered volume popup centered on the screen,
+  The volume readout stays at the right of the Listening header. An orange
+  **EQ ON** indicator appears to its left when any band is above or below 0 dB.
+  Rotation opens a bordered volume popup centered on the screen,
   with a three-pixel screen-background gutter outside its amber frame;
   its 25-segment linear meter uses quarter-segment fills so every 1% step, including
   a reversal, has visible feedback. It disappears three seconds after the last
@@ -118,10 +119,15 @@ If credentials are absent, both boards remain responsive: the display says
   changing edge is drawn. In both views, `PRESS`, `HOLD` and `TURN` are amber in
   the footer, and their actions are white.
 - Hold the button for **650 ms** to open the additional menu. Turn one detent to
-  move one tile, wrapping at either end. Display, Lighting and About are sample
-  tiles. The menu counts down from **five seconds** after the last encoder
-  activity. Pressing a sample tile restarts that countdown. When the menu
-  closes in Tuning, station browsing resumes with a fresh countdown.
+  move one tile, wrapping at either end. The menu counts down from **five
+  seconds** after the last encoder activity. When it closes in Tuning, station
+  browsing resumes with a fresh countdown.
+- Open **Equalizer**, then turn to select Bass, Mid or Treble. Press to edit,
+  turn to adjust in 1 dB steps from −6 to +6 dB, and press again to return to
+  band selection. **Reset to flat** applies 0 dB to all three bands. Hold to
+  return to the menu or leave the editor idle for 15 seconds to close it.
+  Settings take effect during playback, carry across stations and start flat
+  on ESP32 boot.
 - Rotation uses a full-detent quadrature decoder: it uses the board’s confirmed `11` A/B
   phase (`SOMAPLAYER_ENCODER_DETENT_STATE=3`), emits only on complete cycles back
   to that phase, cancels contact bounce/partial reversals, and discards invalid
@@ -280,6 +286,13 @@ the same envelope; the displayed volume remains the selected target throughout.
 Station changes and Wi-Fi loss discard the old reserve. Startup buffering adds
 latency before sound; it cannot prevent interruptions from sustained network loss.
 
+The ESP32 applies EQ after MP3 decoding with a 120 Hz low shelf, a 1 kHz
+peaking filter and a 3.5 kHz high shelf. Flat uses the original PCM path.
+A new setting warms for 25 ms and crossfades for 30 ms, plus the time already
+queued in I²S. Filter state advances once per accepted stereo frame. The volume
+ceiling varies with the selected EQ to leave room for sample peaks. At high
+volume, aggressive settings can lower the overall level.
+
 HTTPS verifies SomaFM using the bundled **USERTrust RSA root** in
 `include/SomaFmCa.h`. SNTP supplies certificate-validation time automatically
 through pool.ntp.org / time.google.com; no configuration screen is involved. If
@@ -339,13 +352,14 @@ Requests carry nonzero unsigned `id` values:
 {"v":1,"type":"preview","id":3,"station":"dronezone"}
 {"v":1,"type":"select","id":4,"station":"dronezone"}
 {"v":1,"type":"cancel_preview","id":5}
+{"v":1,"type":"set_eq","id":6,"eq":[3,0,-2]}
 ```
 
-Volume and select receive `ack` or `error` with the same ID. They set absolute state,
-so retries do not toggle or apply a delta twice. UI coalesces volume changes and
-sends the latest value at most once per 50 ms, including while rotation continues,
-instead of waiting for a quiet interval. It retries unacknowledged volume/select up to three transmissions, one
-second apart, then requests state. Station IDs and volume types/ranges are checked.
+Volume, station selection and EQ receive `ack` or `error` with the same ID and
+set absolute state. EQ carries exactly three integers in bass, mid and treble order
+from −6 to +6. The UI coalesces volume and EQ changes and sends the latest value
+at most once per 50 ms. Unacknowledged commands get up to three transmissions,
+one second apart, before the UI requests state.
 `preview` replies with `track` and its request ID; `get_state` replies with state
 and active track. `cancel_preview` acknowledges cancellation. Legacy versioned
 ping/pong remains available for diagnostics.
@@ -353,7 +367,7 @@ ping/pong remains available for diagnostics.
 State is broadcast every second and on accepted state-changing commands:
 
 ```json
-{"v":1,"type":"state","revision":8,"station":"groovesalad","volume":42,"status":"playing","wifi":true,"rssi":-77}
+{"v":1,"type":"state","revision":8,"station":"groovesalad","volume":42,"status":"playing","wifi":true,"rssi":-77,"eq":[3,0,-2]}
 {"v":1,"type":"track","id":0,"station":"groovesalad","metadata":"fresh","age":1200,"title":"Example title","artist":"Example artist"}
 {"v":1,"type":"track","id":3,"station":"dronezone","metadata":"loading","age":0,"title":"","artist":""}
 ```
@@ -362,6 +376,7 @@ State is broadcast every second and on accepted state-changing commands:
 The optional `state.rssi` is signal strength in dBm, or `null` when disconnected.
 It refreshes independently of state revision. Older display firmware ignores it;
 new display firmware accepts packets without it and shows unknown signal.
+The optional `eq` field carries the accepted settings and signals EQ support.
 Metadata states: loading, fresh, stale, unavailable. Playback states: starting,
 wifi, wifi_setup, connecting, buffering, playing, retry, credentials, error. An ACK confirms
 command acceptance; `playing` means the prebuffer and muted decoder warmup have
@@ -381,7 +396,7 @@ python3 scripts/test_host.py
 ```
 
 Host checks cover protocol framing, controls, metadata, buffering, ICY timing,
-fonts/text caching, artwork validation, encoder/volume behavior, LEDs, Wi-Fi input,
+EQ and EQ clipping headroom, fonts/text caching, artwork validation, encoder/volume behavior, LEDs, Wi-Fi input,
 and firmware updates. The uploader test runs against the portable C++ update
 engine and exercises a lost acknowledgement and sealed-image rejection.
 
@@ -400,3 +415,10 @@ python3 scripts/verify_station_streams.py
 
 Reports are written to `/tmp`. Audible output, display appearance, encoder feel,
 and physical power-loss recovery require hardware checks.
+
+For ESP32 EQ profiling, compile `s3_player` with `-DSOMAPLAYER_PROFILE_EQ`.
+The USB console reports steady and transition cycles per stereo frame, maximum
+interval between audio service calls, the minimum free internal heap, largest
+internal block and minimum audio-task stack margin. At 48 kHz on a 240 MHz core,
+the EQ targets are 250 cycles per frame steady and 500 during edits. Compare
+`DMA-starvations` with the flat baseline and check that `EQ-clips` stays at zero.

@@ -29,6 +29,8 @@ def main():
                        '-I.pio/libdeps/s3_player/ArduinoJson/src', str(source)]
             if source.stem == 'test_buffering':
                 command.append('src/player/BufferedAudioSource.cpp')
+            elif source.stem == 'test_equalizer':
+                command.append('src/player/RealtimeEqualizer.cpp')
             subprocess.run(command + ['-o', str(binary)], cwd=ROOT, check=True)
             args = [str(binary)]
             if source.stem == 'test_artwork':

@@ -19,6 +19,7 @@ constexpr int kWidth = 480, kHeight = 320;
 using Frame = std::array<uint16_t, kWidth * kHeight>;
 Frame frame{};
 std::ifstream artworkFile;
+int reportedBass = 0;
 
 void capture(const char *name) {
   std::ofstream out(name, std::ios::binary);
@@ -41,8 +42,17 @@ void checkCountdownChange(const Frame &before) {
 }
 
 void feedState() {
-  host::serialIn = R"({"v":1,"type":"state","station":"groovesalad","volume":10,"status":"playing","wifi":true,"rssi":-63})" "\n";
+  host::serialIn = R"({"v":1,"type":"state","station":"groovesalad","volume":10,"status":"playing","wifi":true,"rssi":-63,"eq":[)" +
+                   std::to_string(reportedBass) + ",0,0]}\n";
   host::serialRead = 0;
+}
+
+bool eqHeaderHasInk(int left, int right) {
+  for (int y = 12; y < 32; ++y) {
+    const auto row = frame.begin() + y * kWidth;
+    if (std::find(row + left, row + right, 0xED28) != row + right) return true;
+  }
+  return false;
 }
 
 void advance(uint32_t ms) {
@@ -124,6 +134,17 @@ int main(int argc, char **argv) {
   advance(80);
   const auto listening = frame;
 
+  reportedBass = 4;
+  feedState();
+  advance(45);
+  assert(!eqHeaderHasInk(270, 286) && eqHeaderHasInk(287, 345));
+  assert(std::equal(listening.begin() + 32 * kWidth, listening.end(), frame.begin() + 32 * kWidth));
+  capture("eq-on.ppm");
+  reportedBass = 0;
+  feedState();
+  advance(45);
+  assert(frame == listening);
+
   host::buttonDown = true;
   advance(EncoderButton::kHoldMs - 1);
   assert(frame == listening);
@@ -152,6 +173,9 @@ int main(int argc, char **argv) {
   capture("menu-countdown.ppm");
   turn(true);
   advance(100);
+  assert(frame != lastTile && frame != secondTile);
+  turn(true);
+  advance(100);
   assert(frame == lastTile);
   advance(AdditionalMenu::kIdleMs - 102);
   checkCountdownChange(lastTile);
@@ -159,6 +183,40 @@ int main(int argc, char **argv) {
   assert(frame == listening);
   assert(host::serialOut.find(R"("type":"volume")") == std::string::npos);
   capture("menu-dismissed.ppm");
+
+  openMenu();
+  turn(false);
+  tap();
+  const auto equalizer = frame;
+  assert(equalizer != lastTile && equalizer != listening);
+  tap();
+  turn(true);
+  assert(host::serialOut.find(R"("eq":[1,0,0])") != std::string::npos);
+  for (int i = 0; i < 10; ++i) turn(true);
+  advance(50);
+  assert(host::serialOut.find(R"("eq":[6,0,0])") != std::string::npos);
+  assert(frame != equalizer);
+  assert(!eqHeaderHasInk(270, 345));
+  reportedBass = 6;
+  feedState();
+  advance(45);
+  assert(!eqHeaderHasInk(270, 286) && eqHeaderHasInk(287, 345));
+  capture("equalizer-edit.ppm");
+  tap();
+  turn(false);
+  const auto resetStart = host::serialOut.size();
+  tap();
+  assert(host::serialOut.find(R"("eq":[0,0,0])", resetStart) != std::string::npos);
+  assert(!eqHeaderHasInk(270, 286) && eqHeaderHasInk(287, 345));
+  reportedBass = 0;
+  feedState();
+  advance(45);
+  assert(!eqHeaderHasInk(270, 345));
+  assert(host::serialOut.find(R"("type":"volume")") == std::string::npos);
+  openMenu();
+  assert(frame == lastTile);
+  advance(AdditionalMenu::kIdleMs + 50);
+  assert(frame == listening);
 
   host::buttonDown = true;
   advance(EncoderButton::kHoldMs + 50);
@@ -184,5 +242,5 @@ int main(int argc, char **argv) {
   const auto command = host::serialOut.find(R"("type":"select")");
   assert(command != std::string::npos);
   assert(host::serialOut.find(R"("station":"dronezone")", command) < host::serialOut.find('\n', command));
-  std::puts("PASS: hold, release, encoder wrapping, live countdown, idle refresh, screen restoration and tuning taps");
+  std::puts("PASS: menu wrapping, countdown, EQ adjustment, confirmed EQ status, screen restoration and tuning taps");
 }

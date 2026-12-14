@@ -1,7 +1,6 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <WiFi.h>
-#include <Preferences.h>
 #include <esp_heap_caps.h>
 #include "BufferedAudioSource.h"
 #include "AudioStartGate.h"
@@ -11,13 +10,14 @@
 #include "HttpAudioSource.h"
 #include "I2sAudioOutput.h"
 #include "EqualizerProtocol.h"
-#include "EqualizerStorage.h"
+#include "PlaybackControls.h"
 #include "PlayerProtocol.h"
 #include "StationStreams.generated.h"
 #include "Runtime.h"
 #include "WifiConsole.h"
 #include "StreamMetadata.h"
 #include "DisplayUpdateBridge.h"
+#include "WebPanel.h"
 #if __has_include("wifi_credentials.h")
 #include "wifi_credentials.h"
 #else
@@ -37,53 +37,6 @@ HardwareSerial ui(1);
 LineReader receiver;
 uint32_t lastStateAt = 0;
 bool tasksReady = false;
-Preferences playbackStorage;
-bool playbackStorageReady = false;
-int savedStation = -1;
-constexpr char kBrightnessKey[] = "brightness";
-int displayBrightness = kMaxBrightness;
-
-void restorePlaybackSettings() {
-  playbackStorageReady = playbackStorage.begin("somaplayer", false);
-  if (!playbackStorageReady) {
-    wifiLog().println("[settings] Playback storage unavailable. Using startup settings.");
-    return;
-  }
-  playback.equalizer = restoreEqualizer(playbackStorage);
-  const int brightness = playbackStorage.getUChar(kBrightnessKey, kMaxBrightness);
-  if (validBrightness(brightness)) displayBrightness = brightness;
-  if (playbackStorage.getType("station") != PT_STR) return;
-  const String id = playbackStorage.getString("station", "");
-  savedStation = stationIndex(id.c_str());
-  if (savedStation >= 0) playback.station = savedStation;
-}
-
-void rememberStation(int station) {
-  if (!playbackStorageReady || station == savedStation) return;
-  // Store the stable station ID so catalog reordering cannot change the preset.
-  const char *id = kStations[station].id;
-  if (playbackStorage.putString("station", id) == strlen(id) &&
-      playbackStorage.getString("station", "") == id) {
-    savedStation = station;
-  } else {
-    wifiLog().println("[settings] Could not save station; playback remains available.");
-  }
-}
-
-const char *statusName(PlaybackStatus value) {
-  switch (value) {
-    case PlaybackStatus::Starting: return "starting";
-    case PlaybackStatus::Wifi: return "wifi";
-    case PlaybackStatus::WifiSetup: return "wifi_setup";
-    case PlaybackStatus::Connecting: return "connecting";
-    case PlaybackStatus::Buffering: return "buffering";
-    case PlaybackStatus::Playing: return "playing";
-    case PlaybackStatus::Retry: return "retry";
-    case PlaybackStatus::Credentials: return "credentials";
-    case PlaybackStatus::Error: return "error";
-  }
-  return "starting";
-}
 
 void send(JsonDocument &document) {
   if (measureJson(document) + 1 >= kLineBytes) {
@@ -103,7 +56,7 @@ void sendState() {
   doc["v"] = kProtocolVersion; doc["type"] = "state"; doc["revision"] = state.revision;
   doc["station"] = kStations[state.station].id; doc["volume"] = state.volume;
   writeEqualizer(doc, state.equalizer);
-  doc["brightness"] = displayBrightness;
+  doc["brightness"] = getDisplayBrightness();
   doc["status"] = tasksReady ? statusName(state.status) : "error"; doc["wifi"] = state.wifi;
   const bool online = WiFi.status() == WL_CONNECTED;
   if (state.wifi && online) doc["rssi"] = int(WiFi.RSSI());
@@ -120,11 +73,10 @@ void sendState() {
 void sendTrack(int station, uint32_t request) {
   const auto track = getTrack(station);
   const uint32_t age = track.available ? millis() - track.fetchedAt : 0;
-  const char *status = track.available ? (track.failed || !getPlayback().wifi || age >= kMetadataStaleMs ? "stale" : "fresh") :
-                       track.failed ? "unavailable" : "loading";
   StaticJsonDocument<512> doc;
   doc["v"] = kProtocolVersion; doc["type"] = "track"; doc["id"] = request;
-  doc["station"] = kStations[station].id; doc["metadata"] = status; doc["age"] = age;
+  doc["station"] = kStations[station].id;
+  doc["metadata"] = metadataStatus(track, getPlayback().wifi, age); doc["age"] = age;
   doc["title"] = track.title; doc["artist"] = track.artist;
   send(doc);
 }
@@ -144,49 +96,21 @@ void handleLine(const char *line) {
     if (!doc["value"].is<int>() || doc["value"].as<int>() < 0 || doc["value"].as<int>() > 100) {
       sendAck(id, "invalid volume"); return;
     }
-    portENTER_CRITICAL(&stateMux);
-    if (playback.volume != doc["value"].as<int>()) { playback.volume = doc["value"].as<int>(); ++playback.revision; }
-    portEXIT_CRITICAL(&stateMux);
+    setVolume(doc["value"].as<int>());
   } else if (!strcmp(type, "set_brightness")) {
     const int brightness = doc["value"] | 0;
     if (!doc["value"].is<int>() || !validBrightness(brightness)) {
       sendAck(id, "invalid brightness"); return;
     }
-    if (brightness != displayBrightness) {
-      if (!playbackStorageReady || playbackStorage.putUChar(kBrightnessKey, brightness) != 1) {
-        wifiLog().println("[settings] Could not save display brightness.");
-        sendAck(id, "could not save brightness"); return;
-      }
-      displayBrightness = brightness;
-      portENTER_CRITICAL(&stateMux);
-      ++playback.revision;
-      portEXIT_CRITICAL(&stateMux);
-    }
+    if (!setDisplayBrightness(brightness)) { sendAck(id, "could not save brightness"); return; }
   } else if (!strcmp(type, "set_eq")) {
     EqualizerSettings settings;
     if (!readEqualizer(doc["eq"], settings)) { sendAck(id, "invalid EQ settings"); return; }
-    if (getPlayback().equalizer != settings) {
-      if (!playbackStorageReady || !saveEqualizer(playbackStorage, settings)) {
-        wifiLog().println("[settings] Could not save EQ settings.");
-        sendAck(id, "could not save EQ settings");
-        return;
-      }
-      portENTER_CRITICAL(&stateMux);
-      playback.equalizer = settings;
-      ++playback.revision;
-      portEXIT_CRITICAL(&stateMux);
-    }
+    if (!setEqualizer(settings)) { sendAck(id, "could not save EQ settings"); return; }
   } else if (!strcmp(type, "select")) {
     const int station = stationIndex(doc["station"] | "");
     if (station < 0) { sendAck(id, "unknown station"); return; }
-    portENTER_CRITICAL(&stateMux);
-    if (playback.station != station) {
-      playback.station = station; playback.status = playback.wifi ? PlaybackStatus::Connecting : PlaybackStatus::Wifi;
-      ++playback.revision;
-    }
-    preview.station = -1;
-    portEXIT_CRITICAL(&stateMux);
-    rememberStation(station);
+    setStation(station, true);
   } else if (!strcmp(type, "preview")) {
     const int station = stationIndex(doc["station"] | "");
     if (station < 0) { sendAck(id, "unknown station"); return; }
@@ -342,7 +266,7 @@ void audioTask(void *) {
     streamMetadata->reset(active);
     source->onMetadata(StreamMetadata::receive, streamMetadata.get());
     const bool opened = source->open(url);
-    // A serial command may have changed selection while HTTP was opening.
+    // A control command may have changed selection while the stream was opening.
     if (getPlayback().station != active) { stop(); continue; }
     if (opened) {
       buffered.reset(new BufferedAudioSource(*source, storage.get(), AudioStartGate::kCapacity));
@@ -373,6 +297,7 @@ void setup() {
     for (auto &track : tracks) track.failed = true;
     portEXIT_CRITICAL(&stateMux);
   }
+  startWebPanel(tasksReady);
 }
 void loop() {
   wifiConsolePoll();

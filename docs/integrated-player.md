@@ -2,7 +2,7 @@
 
 | Board | Firmware target | Role |
 | --- | --- | --- |
-| ESP32-S3 N16R8 | `s3_player` (default) | Wi-Fi, MP3 playback, PCM5102A I²S, metadata, UART state |
+| ESP32-S3 N16R8 | `s3_player` (default) | Wi-Fi, MP3 playback, PCM5102A I²S, metadata, UART state, HTTP control panel |
 | BTT TFT35-E3 V3.0 / STM32F207VCT6 | `btt_player` | Listening/Tuning UI, one push encoder, station covers |
 
 ## Wire and flash
@@ -89,6 +89,10 @@ them. Missing or obsolete IDs fall back to the compiled startup station.
 Volume is not saved: every boot uses the compiled startup volume (10%).
 If credentials are absent, both boards remain responsive: the display says
 `USB serial: type wifi`; an active session shows `USB SETUP`.
+
+Once Wi-Fi connects, open the player IP address in a browser to change the
+station, volume, and EQ. The [web panel](web-panel.md) uses port 80 and shares
+the player state with the encoder.
 
 ## Encoder behavior
 

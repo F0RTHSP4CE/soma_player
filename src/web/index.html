@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>SomaPlayer</title>
+  <link rel="stylesheet" href="/panel.css">
+  <script src="/panel.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="player-header">
+      <h1>SomaPlayer</h1>
+      <span id="status" role="status">Connecting</span>
+      <div class="readouts">
+        <span id="eq-active" hidden>EQ ON</span>
+        <span id="header-volume">VOL —</span>
+        <span id="signal" role="img" aria-label="Wi-Fi signal unknown" data-bars="0">
+          <i></i><i></i><i></i><i></i>
+        </span>
+      </div>
+    </header>
+
+    <div class="panels">
+      <section class="listening" aria-labelledby="listening-title">
+        <h2 id="listening-title">Listening</h2>
+        <div class="now-playing">
+          <div class="artwork">
+            <span>SOMA</span>
+            <img id="cover" width="160" height="160" alt="" hidden>
+          </div>
+          <div class="track">
+            <h3 id="station-name">Waiting for player</h3>
+            <div id="track-details">
+              <p id="track-title"></p>
+              <p id="track-artist"></p>
+              <span id="track-stale" hidden>STALE</span>
+            </div>
+            <p id="station-description" hidden></p>
+            <p id="preview-playing" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="station-browser panel" aria-labelledby="stations-title">
+        <h2 id="stations-title">Stations</h2>
+        <p id="station-loading" role="status">Loading stations…</p>
+        <fieldset id="station-controls" disabled>
+          <ul id="station-list" role="list"></ul>
+        </fieldset>
+      </section>
+
+      <div class="audio-controls">
+        <section class="panel" aria-labelledby="volume-label">
+          <fieldset id="volume-controls" disabled>
+            <div class="control-heading">
+              <h2><label id="volume-label" for="volume">Volume</label></h2>
+              <output id="volume-value" for="volume">—</output>
+            </div>
+            <div class="volume-control">
+              <div id="volume-meter" aria-hidden="true"></div>
+              <input id="volume" type="range" min="0" max="100" step="1" value="0">
+            </div>
+            <div class="scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+          </fieldset>
+        </section>
+
+        <section class="panel equalizer-panel" aria-labelledby="equalizer-title">
+          <fieldset id="eq-controls" disabled>
+            <div class="control-heading">
+              <h2 id="equalizer-title">Equalizer</h2>
+              <button id="reset-eq" type="button" disabled>Reset to flat</button>
+            </div>
+            <div class="bands">
+              <div class="band">
+                <div class="band-heading">
+                  <label for="bass">Bass</label>
+                  <span id="bass-frequency">120 Hz</span>
+                  <output for="bass">0 dB</output>
+                </div>
+                <input id="bass" type="range" min="-6" max="6" step="1" value="0" aria-describedby="bass-frequency">
+              </div>
+              <div class="band">
+                <div class="band-heading">
+                  <label for="mid">Mid</label>
+                  <span id="mid-frequency">1 kHz</span>
+                  <output for="mid">0 dB</output>
+                </div>
+                <input id="mid" type="range" min="-6" max="6" step="1" value="0" aria-describedby="mid-frequency">
+              </div>
+              <div class="band">
+                <div class="band-heading">
+                  <label for="treble">Treble</label>
+                  <span id="treble-frequency">3.5 kHz</span>
+                  <output for="treble">0 dB</output>
+                </div>
+                <input id="treble" type="range" min="-6" max="6" step="1" value="0" aria-describedby="treble-frequency">
+              </div>
+            </div>
+            <div class="scale eq-scale" aria-hidden="true"><span>−6 dB</span><span>0 dB</span><span>+6 dB</span></div>
+          </fieldset>
+        </section>
+      </div>
+    </div>
+    <p id="notice" role="alert" hidden></p>
+    <noscript><p>Enable JavaScript to control the player.</p></noscript>
+  </main>
+</body>
+</html>

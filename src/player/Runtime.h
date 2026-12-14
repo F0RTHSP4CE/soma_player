@@ -7,6 +7,20 @@
 
 namespace player {
 enum class PlaybackStatus { Starting, Wifi, WifiSetup, Connecting, Buffering, Playing, Retry, Credentials, Error };
+inline const char *statusName(PlaybackStatus value) {
+  switch (value) {
+    case PlaybackStatus::Starting: return "starting";
+    case PlaybackStatus::Wifi: return "wifi";
+    case PlaybackStatus::WifiSetup: return "wifi_setup";
+    case PlaybackStatus::Connecting: return "connecting";
+    case PlaybackStatus::Buffering: return "buffering";
+    case PlaybackStatus::Playing: return "playing";
+    case PlaybackStatus::Retry: return "retry";
+    case PlaybackStatus::Credentials: return "credentials";
+    case PlaybackStatus::Error: return "error";
+  }
+  return "starting";
+}
 struct PlaybackState {
   int station = kStartupStation;
   int volume = kStartupVolume;
@@ -20,6 +34,10 @@ struct Track : SongText {
   bool available = false, loading = false, failed = false, attempted = false;
   bool fromStream = false;
 };
+inline const char *metadataStatus(const Track &track, bool wifi, uint32_t age) {
+  if (!track.available) return track.failed ? "unavailable" : "loading";
+  return track.failed || !wifi || age >= kMetadataStaleMs ? "stale" : "fresh";
+}
 struct Preview { int station = -1; uint32_t request = 0, touchedAt = 0; };
 extern portMUX_TYPE stateMux;
 extern PlaybackState playback;

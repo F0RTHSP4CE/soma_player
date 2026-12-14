@@ -8,6 +8,7 @@ The default firmware is `s3_player`, paired with `btt_player` on the display.
 It supports all 51 SomaFM stations, locally stored covers, and title/artist metadata
 for the playing and highlighted stations.
 
+- [Web panel for station, volume, and equalizer](docs/web-panel.md)
 - [Build, flash and use the player](docs/integrated-player.md)
 - [Hardware wiring](docs/hardware-architecture.md)
 - [Display installation, updates and recovery](docs/display-updates.md)

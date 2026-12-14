@@ -25,7 +25,7 @@ bool UiFields::text(Field id, int16_t x, int16_t y, int16_t width, int16_t heigh
     const int currentHeight = std::min(bandHeight, int(height) - bandY);
     if (!canvas_.prepare(width, currentHeight, background)) return false;
 
-    const bool rightAligned = id == Field::Volume || id == Field::Counter;
+    const bool rightAligned = id == Field::Volume || id == Field::Counter || id == Field::MenuTimeout;
     const int origin = rightAligned ? std::max(1, int(width) - 1 - ui::aa::width(font, formatted, std::strlen(formatted), width - 2)) : 1;
     const int step = ui::aa::rowStep(font, rows, height);
     ui::aa::draw(canvas_, font, formatted, width, step, color, background, id == Field::Footer, origin, -bandY);

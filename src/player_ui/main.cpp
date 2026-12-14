@@ -7,6 +7,8 @@
 #include "PlayerProtocol.h"
 #include "DetentEncoder.h"
 #include "EncoderEvents.h"
+#include "EncoderButton.h"
+#include "AdditionalMenu.h"
 #include "VolumeAcceleration.h"
 #include "UiFields.h"
 #include "StationDescriptions.generated.h"
@@ -29,6 +31,8 @@ int paintedCover = -2, paintedVolume = -2;
 int paintedTrackTitleHeight = -1;
 int paintedCountdown = -1;
 int paintedWifiSignal = -2;
+int paintedMenu = -1;
+int paintedMenuSeconds = -1;
 bool paintedVolumePopup = false;
 constexpr uint32_t kVolumePopupMs = 3000;
 constexpr uint16_t kPopupBg = 0x18E3;
@@ -42,6 +46,8 @@ LineReader receiver;
 UiControls controls;
 DetentEncoder encoder;
 EncoderEvents encoderEvents;
+EncoderButton encoderButton;
+AdditionalMenu additionalMenu;
 VolumeAcceleration volumeAcceleration;
 int currentStation = kStartupStation;
 char playbackStatus[20] = "starting";
@@ -241,7 +247,7 @@ void drawTuningFrame() {
   screen.drawFastHLine(0, 35, 480, kBlack);
   screen.drawFastHLine(0, 42, 480, kBlack);
   screen.drawFastHLine(16, 287, 448, kAmber);
-  field(Field::Footer, 16, 296, 448, typography::kFooterHeight, "TURN Browse          PRESS Confirm");
+  field(Field::Footer, 16, 296, 448, typography::kFooterHeight, "PRESS Confirm   HOLD Menu   TURN Browse");
   drawTuningSelection();
 }
 
@@ -282,7 +288,8 @@ void drawInfo() {
     drawTrackFields(false, title, artist, connected && hasTrack, connected && hasTrack && isStale(track));
     field(Field::Description, 16, typography::kDescriptionY, 448, typography::kDescriptionHeight, connected || haveState ? kStationDescriptions[currentStation] : "", 3, kDescription);
   }
-  field(Field::Footer, 26, 296, 438, typography::kFooterHeight, connected ? "TURN Volume     PRESS Tune" : "Waiting for player connection");
+  field(Field::Footer, 16, 296, 448, typography::kFooterHeight,
+        connected ? "PRESS Tune   HOLD Menu   TURN Volume" : "Waiting for player connection");
 }
 void drawVolume() {
   if (controls.tuning) return;
@@ -342,14 +349,26 @@ void drawTuningCountdown(int width) {
 }
 void render() {
   const uint32_t now = millis();
+  if (now - lastRender < 40) return;
+  const int menu = additionalMenu.selection();
+  const int menuSeconds = menu >= 0 ? additionalMenu.secondsRemaining(now) : -1;
+  if (menu >= 0 && paintedMenu >= 0) {
+    if (menu != paintedMenu || menuSeconds != paintedMenuSeconds) {
+      fields.additionalMenu(menu, paintedMenu, menuSeconds);
+      paintedMenu = menu;
+      paintedMenuSeconds = menuSeconds;
+      lastRender = now;
+    }
+    return;
+  }
   const bool tuning = connected && controls.tuning;
   const int countdown = tuning ? countdownWidth(now) : -1;
   const bool countdownDirty = tuning && countdown != paintedCountdown;
   static uint32_t lastAgeCheck = 0;
   if (now - lastAgeCheck >= 1000) { lastAgeCheck = now; infoDirty = true; }
-  if (!(fullDirty || tuningSelectionDirty || infoDirty || volumeDirty || countdownDirty) || now - lastRender < 40) return;
+  if (!(fullDirty || tuningSelectionDirty || infoDirty || volumeDirty || countdownDirty || menu != paintedMenu)) return;
   lastRender = now;
-  const bool changedLayout = !haveLayout || tuningLayout != tuning;
+  const bool changedLayout = !haveLayout || tuningLayout != tuning || paintedMenu >= 0;
   if (changedLayout) {
     if (tuning) drawTuningFrame();
     else drawListeningFrame();
@@ -381,41 +400,57 @@ void render() {
   if (tuning) drawTuningCountdown(countdown);
   fullDirty = infoDirty = volumeDirty = false;
   tuningSelectionDirty = false;
+  if (menu >= 0) fields.additionalMenu(menu, paintedMenu, menuSeconds);
+  paintedMenu = menu;
+  paintedMenuSeconds = menuSeconds;
+}
+
+void handleTap(uint32_t now) {
+  volumeAcceleration.reset();
+  volumeEmphasis = false; volumeDirty = true;
+  if (!controls.tuning) {
+    controls.enter(currentStation, now);
+    previewId = 0; previewStation = -1;
+  } else {
+    controls.tuning = false;
+    if (controls.candidate != currentStation) {
+      pendingSelect = {nextId(), 0, controls.candidate, 0};
+      currentStation = controls.candidate; copyText(playbackStatus, "connecting");
+      transmitPending(pendingSelect, "select");
+    }
+    stopPreview();
+  }
+  fullDirty = true;
 }
 
 void handleEncoder() {
+  const uint32_t now = millis();
+  const ButtonEvent gesture = encoderButton.update(digitalRead(PC8) == LOW, now);
+  if (gesture == ButtonEvent::Pressed && additionalMenu.visible()) additionalMenu.touch(now);
+  if (gesture == ButtonEvent::Hold) {
+    volumeAcceleration.reset();
+    volumeEmphasis = false; volumeDirty = true;
+    additionalMenu.open(now);
+  }
   EncoderEvent event;
   for (unsigned count = 0; count < EncoderEvents::kCapacity && encoderEvents.pop(event); ++count) {
-    if (!connected) { volumeAcceleration.reset(); continue; }
     const int direction = event.detent * SOMAPLAYER_ENCODER_DIRECTION;
-    controls.turnDetent(direction, event.micros, millis(), volumeAcceleration);
+    if (additionalMenu.visible()) { additionalMenu.turn(direction, now); continue; }
+    if (!connected) { volumeAcceleration.reset(); continue; }
+    controls.turnDetent(direction, event.micros, now, volumeAcceleration);
     if (controls.tuning) { previewId = 0; previewStation = -1; tuningSelectionDirty = true; }
-    else { volumeChanged = millis(); volumeEmphasis = true; volumeDirty = true; queueVolume(); }
+    else { volumeChanged = now; volumeEmphasis = true; volumeDirty = true; queueVolume(); }
   }
-  static bool lastRaw = false, pressed = false;
-  static uint32_t changedAt = 0;
-  const bool raw = digitalRead(PC8) == LOW;
-  if (raw != lastRaw) { lastRaw = raw; changedAt = millis(); }
-  if (pressed != raw && millis() - changedAt >= 30) {
-    pressed = raw;
-    if (pressed && connected) {
-      volumeAcceleration.reset();
-      volumeEmphasis = false; volumeDirty = true;
-      if (!controls.tuning) { controls.enter(currentStation, millis()); previewId = 0; previewStation = -1; }
-      else {
-        controls.tuning = false;
-        if (controls.candidate != currentStation) {
-          pendingSelect = {nextId(), 0, controls.candidate, 0};
-          currentStation = controls.candidate; copyText(playbackStatus, "connecting");
-          transmitPending(pendingSelect, "select");
-        }
-        stopPreview();
-      }
-      fullDirty = true;
-    }
+  if (gesture == ButtonEvent::Tap) {
+    if (additionalMenu.visible()) additionalMenu.touch(now);
+    else if (connected) handleTap(now);
   }
-  if (controls.expire(millis())) { volumeAcceleration.reset(); stopPreview(); fullDirty = true; }
-  if (volumeEmphasis && millis() - volumeChanged >= kVolumePopupMs) { volumeEmphasis = false; volumeDirty = true; }
+  if (additionalMenu.idle(now) && !encoderButton.awaitingPress()) {
+    additionalMenu.close();
+    if (controls.tuning) controls.lastActivity = now;
+  }
+  if (!additionalMenu.visible() && controls.expire(now)) { volumeAcceleration.reset(); stopPreview(); fullDirty = true; }
+  if (volumeEmphasis && now - volumeChanged >= kVolumePopupMs) { volumeEmphasis = false; volumeDirty = true; }
 }
 void retry(Pending &pending, const char *type) {
   if (!pending.id || !pending.tries || millis() - pending.sentAt < 1000) return;

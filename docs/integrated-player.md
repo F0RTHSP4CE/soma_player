@@ -106,17 +106,22 @@ If credentials are absent, both boards remain responsive: the display says
   a reversal, has visible feedback. It disappears three seconds after the last
   volume adjustment, restoring the covered artwork and track text. Entering Tuning closes the popup.
   Only changing bar edges are patched while the popup is visible.
-- Press once to enter Tuning; turn to browse all **51 compiled SomaFM stations**.
+- Tap the button to enter Tuning, then turn to browse all **51 compiled SomaFM stations**.
   The original four presets remain first, followed by the remaining catalog order.
   The tuning counter shows 01–51 and wraps in both directions.
 - The candidate's cover, title, artist and description are shown. The audible
   station continues playing until confirmation.
-- Press again to select the candidate and return to Listening. Confirming the
+- Tap again to select the candidate and return to Listening. Confirming the
   already selected station does not reconnect it. Ten seconds idle cancels tuning.
   A short black bar at the bottom of the amber header shrinks over those ten
   seconds and refills whenever encoder activity resets the timeout. Only its
-  changing edge is drawn. In both views, footer instructions `TURN` and `PRESS`
-  are amber, while their actions remain white.
+  changing edge is drawn. In both views, `PRESS`, `HOLD` and `TURN` are amber in
+  the footer, and their actions are white.
+- Hold the button for **650 ms** to open the additional menu. Turn one detent to
+  move one tile, wrapping at either end. Display, Lighting and About are sample
+  tiles. The menu counts down from **five seconds** after the last encoder
+  activity. Pressing a sample tile restarts that countdown. When the menu
+  closes in Tuning, station browsing resumes with a fresh countdown.
 - Rotation uses a full-detent quadrature decoder: it uses the board’s confirmed `11` A/B
   phase (`SOMAPLAYER_ENCODER_DETENT_STATE=3`), emits only on complete cycles back
   to that phase, cancels contact bounce/partial reversals, and discards invalid
@@ -128,7 +133,8 @@ If credentials are absent, both boards remain responsive: the display says
   `btt_player` (the user's current setting); flip the sign only if physical
   clockwise movement is reversed.
 - Connection and stream recovery are automatic. After UART link loss, ESP32 audio
-  continues and UI input is ignored until authoritative player state returns.
+  continues and the additional menu remains accessible. Volume and tuning controls
+  resume when authoritative player state returns.
 
 Volume acceleration uses the time between completed detents of the same direction:
 
@@ -159,7 +165,9 @@ Disconnected Wi-Fi or loss of the player link displays a slash through the bars.
 
 Text is composed in reusable offscreen bands, then transferred through FSMC.
 Unchanged fields reuse cached content, and volume/countdown updates patch only
-changed regions. No full-screen framebuffer is allocated. See [display driver](display-performance.md)
+changed regions. The additional menu redraws the two affected tiles when focus
+moves and restores the underlying screen when dismissed. No full-screen framebuffer
+is allocated. See [display driver](display-performance.md)
 and [fonts](ui-fonts.md).
 
 ## Encoder illumination

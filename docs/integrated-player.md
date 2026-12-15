@@ -2,7 +2,7 @@
 
 | Board | Firmware target | Role |
 | --- | --- | --- |
-| ESP32-S3 N16R8 | `s3_player` (default) | Wi-Fi, MP3 playback, PCM5102A I²S, metadata, UART state |
+| ESP32-S3 N16R8 | `s3_player` (default) | Wi-Fi, MP3 playback, PCM5102A I²S, metadata, UART state, HTTP control panel |
 | BTT TFT35-E3 V3.0 / STM32F207VCT6 | `btt_player` | Listening/Tuning UI, one push encoder, station covers |
 
 ## Wire and flash
@@ -90,6 +90,10 @@ Volume is not saved: every boot uses the compiled startup volume (10%).
 If credentials are absent, both boards remain responsive: the display says
 `USB serial: type wifi`; an active session shows `USB SETUP`.
 
+Once Wi-Fi connects, open the player IP address in a browser to change the
+station, volume, and EQ. The [web panel](web-panel.md) uses port 80 and shares
+the player state with the encoder.
+
 ## Encoder behavior
 
 - Boot connects Wi-Fi and starts the last confirmed station automatically at
@@ -99,24 +103,44 @@ If credentials are absent, both boards remain responsive: the display says
   faster turns use 3%, 5%, or 10%. The first detent after a pause or direction
   reversal stays at 1%. Tuning always moves exactly one station per detent.
   Zero is mute. The existing audio adapter applies its fixed-point gain precision.
-  The volume readout stays at the right of the Listening header, with playback
-  status shifted left. Rotation opens a bordered volume popup centered on the screen,
+  The volume readout stays at the right of the Listening header. An orange
+  **EQ ON** indicator appears to its left when any band is above or below 0 dB.
+  Rotation opens a bordered volume popup centered on the screen,
   with a three-pixel screen-background gutter outside its amber frame;
   its 25-segment linear meter uses quarter-segment fills so every 1% step, including
   a reversal, has visible feedback. It disappears three seconds after the last
   volume adjustment, restoring the covered artwork and track text. Entering Tuning closes the popup.
   Only changing bar edges are patched while the popup is visible.
-- Press once to enter Tuning; turn to browse all **51 compiled SomaFM stations**.
+- Tap the button to enter Tuning, then turn to browse all **51 compiled SomaFM stations**.
   The original four presets remain first, followed by the remaining catalog order.
   The tuning counter shows 01–51 and wraps in both directions.
 - The candidate's cover, title, artist and description are shown. The audible
   station continues playing until confirmation.
-- Press again to select the candidate and return to Listening. Confirming the
+- Tap again to select the candidate and return to Listening. Confirming the
   already selected station does not reconnect it. Ten seconds idle cancels tuning.
   A short black bar at the bottom of the amber header shrinks over those ten
   seconds and refills whenever encoder activity resets the timeout. Only its
-  changing edge is drawn. In both views, footer instructions `TURN` and `PRESS`
-  are amber, while their actions remain white.
+  changing edge is drawn. In both views, `PRESS`, `HOLD` and `TURN` are amber in
+  the footer, and their actions are white.
+- Hold the button for **650 ms** to open the additional menu. Turn one detent to
+  move one tile, wrapping at either end. The tiles are **Equalizer**, **Lighting**
+  and **About**, in that order. The menu counts down from **five
+  seconds** after the last encoder activity. When it closes in Tuning, station
+  browsing resumes with a fresh countdown.
+- Open **Equalizer**, then turn to select Bass, Mid or Treble. Press to edit,
+  turn to adjust in 1 dB steps from −12 to +12 dB, and press again to return to
+  band selection. **Reset to flat** applies 0 dB to all three bands. Hold to
+  return to the menu or leave the editor idle for 15 seconds to close it.
+  EQ adjustments take effect during playback. All three bands are saved together
+  in ESP32 flash, including a reset to flat, and restored before playback starts.
+  EQ settings carry across stations.
+  Missing or invalid saved settings fall back to 0 dB on all three bands.
+- Open **Lighting** and turn to adjust the LCD backlight from 5% to 100% in
+  five-point steps. Changes apply immediately and save to ESP32 flash after a
+  short pause or when you leave the slider. Press or hold to return to the menu.
+- Open **About** to see the GitHub repository and the player's Wi-Fi name, IP
+  address and MAC address. The Wi-Fi name and IP follow the current connection.
+  Press or hold to return to the menu.
 - Rotation uses a full-detent quadrature decoder: it uses the board’s confirmed `11` A/B
   phase (`SOMAPLAYER_ENCODER_DETENT_STATE=3`), emits only on complete cycles back
   to that phase, cancels contact bounce/partial reversals, and discards invalid
@@ -128,7 +152,8 @@ If credentials are absent, both boards remain responsive: the display says
   `btt_player` (the user's current setting); flip the sign only if physical
   clockwise movement is reversed.
 - Connection and stream recovery are automatic. After UART link loss, ESP32 audio
-  continues and UI input is ignored until authoritative player state returns.
+  continues and the additional menu remains accessible. Volume and tuning controls
+  resume when authoritative player state returns.
 
 Volume acceleration uses the time between completed detents of the same direction:
 
@@ -159,7 +184,9 @@ Disconnected Wi-Fi or loss of the player link displays a slash through the bars.
 
 Text is composed in reusable offscreen bands, then transferred through FSMC.
 Unchanged fields reuse cached content, and volume/countdown updates patch only
-changed regions. No full-screen framebuffer is allocated. See [display driver](display-performance.md)
+changed regions. The additional menu redraws the two affected tiles when focus
+moves and restores the underlying screen when dismissed. No full-screen framebuffer
+is allocated. See [display driver](display-performance.md)
 and [fonts](ui-fonts.md).
 
 ## Encoder illumination
@@ -272,6 +299,13 @@ the same envelope; the displayed volume remains the selected target throughout.
 Station changes and Wi-Fi loss discard the old reserve. Startup buffering adds
 latency before sound; it cannot prevent interruptions from sustained network loss.
 
+The ESP32 applies EQ after MP3 decoding with a 120 Hz low shelf, a 1 kHz
+peaking filter and a 3.5 kHz high shelf. Flat uses the original PCM path.
+A new setting warms for 25 ms and crossfades for 30 ms, plus the time already
+queued in I²S. Filter state advances once per accepted stereo frame. The volume
+ceiling varies with the selected EQ to leave room for sample peaks. At high
+volume, aggressive settings can lower the overall level.
+
 HTTPS verifies SomaFM using the bundled **USERTrust RSA root** in
 `include/SomaFmCa.h`. SNTP supplies certificate-validation time automatically
 through pool.ntp.org / time.google.com; no configuration screen is involved. If
@@ -331,13 +365,16 @@ Requests carry nonzero unsigned `id` values:
 {"v":1,"type":"preview","id":3,"station":"dronezone"}
 {"v":1,"type":"select","id":4,"station":"dronezone"}
 {"v":1,"type":"cancel_preview","id":5}
+{"v":1,"type":"set_eq","id":6,"eq":[3,0,-2]}
+{"v":1,"type":"set_brightness","id":7,"value":65}
 ```
 
-Volume and select receive `ack` or `error` with the same ID. They set absolute state,
-so retries do not toggle or apply a delta twice. UI coalesces volume changes and
-sends the latest value at most once per 50 ms, including while rotation continues,
-instead of waiting for a quiet interval. It retries unacknowledged volume/select up to three transmissions, one
-second apart, then requests state. Station IDs and volume types/ranges are checked.
+Volume, station selection, EQ and backlight brightness receive `ack` or `error`
+with the same ID and set absolute state. EQ carries exactly three integers in
+bass, mid and treble order from −12 to +12. The UI coalesces volume and EQ changes
+and sends the latest value at most once per 50 ms. It sends brightness after
+300 ms without adjustment or when leaving the slider. Unacknowledged commands
+get up to three transmissions, one second apart, before the UI requests state.
 `preview` replies with `track` and its request ID; `get_state` replies with state
 and active track. `cancel_preview` acknowledges cancellation. Legacy versioned
 ping/pong remains available for diagnostics.
@@ -345,7 +382,7 @@ ping/pong remains available for diagnostics.
 State is broadcast every second and on accepted state-changing commands:
 
 ```json
-{"v":1,"type":"state","revision":8,"station":"groovesalad","volume":42,"status":"playing","wifi":true,"rssi":-77}
+{"v":1,"type":"state","revision":8,"station":"groovesalad","volume":42,"status":"playing","wifi":true,"rssi":-77,"eq":[3,0,-2],"brightness":65,"ssid":"Studio Wi-Fi","ip":"192.0.2.42","mac":"02:53:4F:4D:41:01"}
 {"v":1,"type":"track","id":0,"station":"groovesalad","metadata":"fresh","age":1200,"title":"Example title","artist":"Example artist"}
 {"v":1,"type":"track","id":3,"station":"dronezone","metadata":"loading","age":0,"title":"","artist":""}
 ```
@@ -354,14 +391,19 @@ State is broadcast every second and on accepted state-changing commands:
 The optional `state.rssi` is signal strength in dBm, or `null` when disconnected.
 It refreshes independently of state revision. Older display firmware ignores it;
 new display firmware accepts packets without it and shows unknown signal.
+The optional `eq` field carries the accepted settings and signals EQ support.
+The optional `brightness` field carries the saved display brightness and
+signals brightness support. `ssid` and `ip` are present when available on the
+current Wi-Fi connection. `mac` is the ESP32 station interface address.
 Metadata states: loading, fresh, stale, unavailable. Playback states: starting,
 wifi, wifi_setup, connecting, buffering, playing, retry, credentials, error. An ACK confirms
 command acceptance; `playing` means the prebuffer and muted decoder warmup have
 completed and software mute is released. It does not confirm physical audibility.
 The UI considers six seconds without a valid state to be link loss. UI restart
-cancels any abandoned preview and requests authoritative state. Startup defaults
-are compiled in; station/volume changes are not persisted across ESP32 power
-cycles. Wi-Fi settings are persisted separately through the USB console.
+cancels any abandoned preview and requests authoritative state. The ESP32 restores
+the saved station, EQ and display brightness on boot and starts at the compiled
+startup volume. The ESP32 saves EQ and brightness changes before acknowledging
+them. Wi-Fi settings are managed through the USB console.
 
 ## Verification
 
@@ -373,7 +415,7 @@ python3 scripts/test_host.py
 ```
 
 Host checks cover protocol framing, controls, metadata, buffering, ICY timing,
-fonts/text caching, artwork validation, encoder/volume behavior, LEDs, Wi-Fi input,
+EQ and EQ clipping headroom, fonts/text caching, artwork validation, encoder/volume behavior, LEDs, Wi-Fi input,
 and firmware updates. The uploader test runs against the portable C++ update
 engine and exercises a lost acknowledgement and sealed-image rejection.
 
@@ -392,3 +434,10 @@ python3 scripts/verify_station_streams.py
 
 Reports are written to `/tmp`. Audible output, display appearance, encoder feel,
 and physical power-loss recovery require hardware checks.
+
+For ESP32 EQ profiling, compile `s3_player` with `-DSOMAPLAYER_PROFILE_EQ`.
+The USB console reports steady and transition cycles per stereo frame, maximum
+interval between audio service calls, the minimum free internal heap, largest
+internal block and minimum audio-task stack margin. At 48 kHz on a 240 MHz core,
+the EQ targets are 250 cycles per frame steady and 500 during edits. Compare
+`DMA-starvations` with the flat baseline and check that `EQ-clips` stays at zero.

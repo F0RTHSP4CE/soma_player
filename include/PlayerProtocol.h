@@ -4,6 +4,9 @@
 #include <cstdint>
 
 namespace player {
+constexpr int kMinBrightness = 5, kMaxBrightness = 100;
+constexpr bool validBrightness(int value) { return value >= kMinBrightness && value <= kMaxBrightness; }
+
 // Four bars, with zero reserved for disconnected/unknown signal strength.
 inline unsigned wifiSignalBars(bool connected, int rssi) {
   if (!connected || rssi <= -127 || rssi >= 0) return 0;

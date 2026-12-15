@@ -2,12 +2,13 @@
 #include "ParallelDisplay.h"
 #include "UiTextField.h"
 #include "UiTypography.h"
+#include "AdditionalMenu.h"
 #include <algorithm>
 
 enum class Field : unsigned {
-  Status, Station, Message, Title, Artist, Stale, Footer, Volume,
+  Status, Station, Message, Title, Artist, Stale, Footer, FooterRight, Volume,
   Counter, TuningStation, TuningTitle, TuningArtist,
-  TuningStale, Description, TuningDescription, Count
+  TuningStale, Description, TuningDescription, MenuTimeout, Count
 };
 
 // Fixed scratch storage, reused for one field at a time. Its packed stride is
@@ -42,6 +43,11 @@ class UiFields {
   int16_t textHeight(Field id, const char *source, int16_t width, int16_t maxHeight,
                      unsigned rows) const;
   void placeholder(int16_t x, int16_t y, int16_t size, uint16_t color, uint16_t background);
+  void equalizerStatus(int x, int y, int width, bool active, uint16_t color, uint16_t background);
+  void additionalMenu(int selection, int previous, int secondsRemaining);
+  void equalizerMenu(const EqualizerMenuView &view, const EqualizerMenuView *previous);
+  void lightingMenu(int brightness, bool full);
+  void aboutMenu(const AboutMenuView &view, const AboutMenuView *previous);
   void label(int16_t x, int16_t y, const char *text, uint8_t size, uint16_t color, uint16_t background);
   void wrapped(int16_t x, int16_t y, int16_t width, const char *text, unsigned rows, uint8_t size,
                uint16_t color, uint16_t background);

@@ -54,6 +54,7 @@ inline void format(char (&out)[128], const char *source, const Font &font,
   text[used] = 0;
   if (footer) {
     char *press = std::strstr(text, "PRESS ");
+    if (!press) press = std::strstr(text, "PRESS: ");
     if (press && press != text && press[-1] == ' ') {
       size_t left = size_t(press - text);
       while (left && text[left - 1] == ' ') --left;
@@ -105,8 +106,11 @@ template <typename Canvas> void draw(Canvas &canvas, const Font &font, const cha
     if (*c == '\n') { x = originX; y += step; continue; }
     if (*c == '\t') { x = originX + (boxWidth - 2) / 2 + 16; continue; }
     if (footer && (c == text || c[-1] == ' ' || c[-1] == '\t')) {
-      if (!std::strncmp(c, "TURN ", 5)) instruction = 4;
+      if (!std::strncmp(c, "TURN:", 5)) instruction = 5;
+      else if (!std::strncmp(c, "PRESS:", 6)) instruction = 6;
+      else if (!std::strncmp(c, "TURN ", 5)) instruction = 4;
       else if (!std::strncmp(c, "PRESS ", 6)) instruction = 5;
+      else if (!std::strncmp(c, "HOLD ", 5)) instruction = 4;
     }
     const uint16_t *palette = instruction ? instructions : colors;
     const auto &g = glyph(font, uint8_t(*c));

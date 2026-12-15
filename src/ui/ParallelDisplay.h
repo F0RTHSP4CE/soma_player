@@ -8,6 +8,7 @@ class ParallelDisplay final : public Adafruit_GFX {
  public:
   ParallelDisplay() : Adafruit_GFX(480, 320) {}
   uint16_t begin();
+  void setBrightness(uint8_t percent);
   bool ready() const { return ready_; }
   using Adafruit_GFX::write;
   size_t write(uint8_t character) override;

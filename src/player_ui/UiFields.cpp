@@ -13,8 +13,9 @@ bool UiFields::text(Field id, int16_t x, int16_t y, int16_t width, int16_t heigh
   if (unsigned(id) >= unsigned(Field::Count)) return false;
   char formatted[128];
   const auto &font = typography::fieldFont(id, height);
+  const bool footer = id == Field::Footer || id == Field::FooterRight;
   rows = ui::aa::rowsFor(font, rows, height);
-  ui::aa::format(formatted, source, font, width - 2, rows, id == Field::Footer);
+  ui::aa::format(formatted, source, font, width - 2, rows, footer);
   const ui::FieldStyle style{x, y, width, height, color, background, typography::fontKey(font)};
   auto &cached = fields_[unsigned(id)];
   if (cached.matches(style, formatted)) return false;
@@ -25,10 +26,11 @@ bool UiFields::text(Field id, int16_t x, int16_t y, int16_t width, int16_t heigh
     const int currentHeight = std::min(bandHeight, int(height) - bandY);
     if (!canvas_.prepare(width, currentHeight, background)) return false;
 
-    const bool rightAligned = id == Field::Volume || id == Field::Counter;
+    const bool rightAligned = id == Field::Volume || id == Field::Counter ||
+                              id == Field::MenuTimeout || id == Field::FooterRight;
     const int origin = rightAligned ? std::max(1, int(width) - 1 - ui::aa::width(font, formatted, std::strlen(formatted), width - 2)) : 1;
     const int step = ui::aa::rowStep(font, rows, height);
-    ui::aa::draw(canvas_, font, formatted, width, step, color, background, id == Field::Footer, origin, -bandY);
+    ui::aa::draw(canvas_, font, formatted, width, step, color, background, footer, origin, -bandY);
     // Each band contains its completed text and background before transfer.
     screen_.blitRgb565(x, y + bandY, width, currentHeight, canvas_.pixels());
   }

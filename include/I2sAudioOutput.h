@@ -2,6 +2,7 @@
 
 #include <AudioOutput.h>
 #include "PcmFadeIn.h"
+#include "RealtimeEqualizer.h"
 #include <cstdint>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
@@ -15,9 +16,11 @@ class I2sAudioOutput final : public AudioOutput {
   bool SetRate(int hz) override;
   bool SetBitsPerSample(int bits) override;
   bool SetChannels(int count) override;
+  bool SetGain(float gain) override;
   bool ConsumeSample(int16_t sample[2]) override;
   bool loop() override;
   bool setMuted(bool muted, uint32_t fadeInMs = 0);
+  void setEqualizer(player::EqualizerSettings settings) { equalizer_.request(settings); }
   bool muted() const { return muted_; }
 
   bool failed() const { return failed_; }
@@ -26,7 +29,11 @@ class I2sAudioOutput final : public AudioOutput {
   uint32_t submittedSamples() const { return submitted_; }
   uint32_t peak() const { return peak_; }
   uint32_t starvations() const { return starvations_; }
+  uint32_t eqClips() const { return eqClips_; }
   uint32_t dmaQueueMs() const { return hertz ? (8U * 256 * 1000 + hertz - 1) / hertz : 0; }
+#ifdef SOMAPLAYER_PROFILE_EQ
+  void logEqualizerProfile(uint32_t maxServiceGapUs);
+#endif
 
  private:
   bool check(int error, const char *operation);
@@ -38,5 +45,13 @@ class I2sAudioOutput final : public AudioOutput {
   uint32_t peak_ = 0;
   QueueHandle_t events_ = nullptr;
   uint32_t starvations_ = 0;
+  uint32_t eqClips_ = 0;
+  uint32_t pendingFrame_ = 0, pendingPeak_ = 0;
+  bool pending_ = false, pendingEq_ = false, pendingClip_ = false;
   PcmFadeIn fade_;
+  player::RealtimeEqualizer equalizer_;
+#ifdef SOMAPLAYER_PROFILE_EQ
+  struct EqTiming { uint32_t frames = 0, cycles = 0, maxCycles = 0; };
+  EqTiming eqTiming_[2] = {};
+#endif
 };

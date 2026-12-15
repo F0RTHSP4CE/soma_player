@@ -37,7 +37,7 @@ without streaming audio, and resets its station, volume, and EQ on restart.
   to tune it. The current station is highlighted and restored on boot.
 - Adjust **Volume** from 0% to 100%. The player boots at its usual 10%.
 - Adjust **Bass** (120 Hz), **Mid** (1 kHz), or **Treble** (3.5 kHz) in 1 dB steps
-  from −6 to +6 dB. The player saves an edit when you release the slider or
+  from −12 to +12 dB. The player saves an edit when you release the slider or
   adjust it with the keyboard. **Reset to flat** saves 0 dB for all three bands.
 
 The browser reads current state every second while idle. The display receives

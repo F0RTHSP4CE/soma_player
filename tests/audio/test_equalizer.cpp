@@ -1,5 +1,6 @@
 #include "EqualizerProtocol.h"
 #include "EqualizerStorage.h"
+#include "AdditionalMenu.h"
 #include "RealtimeEqualizer.h"
 #include <cassert>
 #include <cmath>
@@ -31,9 +32,9 @@ float step(RealtimeEqualizer &eq, int16_t input, bool retry = false) {
 void checkPeakGain() {
   RealtimeEqualizer eq;
   for (int rate : kRates) {
-    for (int bass = -6; bass <= 6; ++bass) {
-      for (int mid = -6; mid <= 6; ++mid) {
-        for (int treble = -6; treble <= 6; ++treble) {
+    for (int bass = EqualizerSettings::kMinDb; bass <= EqualizerSettings::kMaxDb; ++bass) {
+      for (int mid = EqualizerSettings::kMinDb; mid <= EqualizerSettings::kMaxDb; ++mid) {
+        for (int treble = EqualizerSettings::kMinDb; treble <= EqualizerSettings::kMaxDb; ++treble) {
           EqualizerSettings settings{{int8_t(bass), int8_t(mid), int8_t(treble)}};
           if (settings.flat()) continue;
           eq.request(settings);
@@ -54,12 +55,12 @@ void checkBandResponses() {
   constexpr double kTau = 6.283185307179586;
   constexpr int rate = 48000;
   const int frequencies[] = {120, 1000, 3500};
-  const double expectedDb[] = {3, 6, 3};
+  const double expectedDb[] = {6, 12, 6};
   RealtimeEqualizer eq;
-  eq.setGain(0.1f);
+  eq.setGain(0.01f);
   for (int band = 0; band < EqualizerSettings::kBands; ++band) {
     EqualizerSettings settings;
-    settings.db[band] = 6;
+    settings.db[band] = 12;
     eq.request(settings);
     eq.reset(rate);
     double inputPower = 0, outputPower = 0;
@@ -71,7 +72,7 @@ void checkBandResponses() {
         outputPower += output * output;
       }
     }
-    const double measuredDb = 10 * std::log10(outputPower / inputPower / 0.01);
+    const double measuredDb = 10 * std::log10(outputPower / inputPower / 0.0001);
     assert(std::abs(measuredDb - expectedDb[band]) < 0.03);
   }
 }
@@ -83,14 +84,14 @@ void checkTransitions() {
   constexpr int16_t pcm = 32767;
   eq.reset(rate);
   assert(!eq.processing());
-  eq.request({{6, 0, 0}});
+  eq.request({{12, 0, 0}});
   for (int i = 0; i < warm; ++i) assert(step(eq, pcm, true) == pcm);
   float previous = pcm;
   for (int i = 0; i < fade; ++i) {
     const float result = step(eq, pcm, true);
     assert(std::abs(result - previous) < 40.0f);
     previous = result;
-    if (i == 9) eq.request({{-6, 0, 6}});
+    if (i == 9) eq.request({{-12, 0, 12}});
     if (i == 11) eq.request({});
   }
   assert(!eq.transitioning() && eq.processing());
@@ -101,7 +102,7 @@ void checkTransitions() {
   }
   assert(!eq.processing() && previous == pcm);
 
-  eq.request({{6, -6, 6}});
+  eq.request({{12, -12, 12}});
   eq.reset(44100);
   assert(eq.processing() && !eq.transitioning());
   step(eq, -32768);
@@ -111,15 +112,30 @@ void checkTransitions() {
 
 void checkProtocol() {
   StaticJsonDocument<192> doc;
-  EqualizerSettings settings{{-6, 0, 6}};
+  EqualizerSettings settings{{-12, 0, 12}};
   player::writeEqualizer(doc, settings);
   EqualizerSettings decoded;
   assert(player::readEqualizer(doc["eq"], decoded) && decoded == settings);
-  const char *invalid[] = {"null", "{}", "[0,0]", "[0,0,0,0]", "[0,0,7]", "[-7,0,0]",
+  const char *invalid[] = {"null", "{}", "[0,0]", "[0,0,0,0]", "[0,0,13]", "[-13,0,0]",
                            "[0,1.5,0]", "[0,true,0]", "[0,\"1\",0]"};
   for (const char *payload : invalid) {
     assert(!deserializeJson(doc, payload));
     assert(!player::readEqualizer(doc.as<JsonVariantConst>(), decoded) && decoded == settings);
+  }
+}
+
+void checkMenuRange() {
+  for (int band = 0; band < EqualizerSettings::kBands; ++band) {
+    AdditionalMenu menu;
+    EqualizerSettings settings;
+    menu.open(0);
+    menu.openSelected(0);
+    for (int i = 0; i < band; ++i) menu.turnEqualizer(1, 0, settings);
+    menu.pressEqualizer(0, settings);
+    for (int i = 0; i < 12; ++i) assert(menu.turnEqualizer(1, 0, settings));
+    assert(settings.db[band] == 12 && !menu.turnEqualizer(1, 0, settings));
+    for (int i = 0; i < 24; ++i) assert(menu.turnEqualizer(-1, 0, settings));
+    assert(settings.db[band] == -12 && !menu.turnEqualizer(-1, 0, settings));
   }
 }
 
@@ -145,7 +161,7 @@ struct EqStorage {
 
 void checkPersistence() {
   std::vector<int8_t> flash;
-  const EqualizerSettings settings{{-6, 3, 6}};
+  const EqualizerSettings settings{{-12, 3, 12}};
   {
     EqStorage storage{flash};
     assert(player::restoreEqualizer(storage).flat());
@@ -162,11 +178,13 @@ void checkPersistence() {
   }
   EqStorage storage{flash};
   assert(player::restoreEqualizer(storage).flat());
+  flash = {-6, 3, 6};
+  assert(player::restoreEqualizer(storage) == (EqualizerSettings{{-6, 3, 6}}));
   flash = {-6, 3};
   assert(player::restoreEqualizer(storage).flat());
   flash = {-6, 3, 6, 0};
   assert(player::restoreEqualizer(storage).flat());
-  flash = {-6, 7, 6};
+  flash = {-12, 13, 12};
   assert(player::restoreEqualizer(storage).flat());
 }
 }
@@ -176,6 +194,7 @@ int main() {
   checkBandResponses();
   checkTransitions();
   checkProtocol();
+  checkMenuRange();
   checkPersistence();
   std::puts("EQ peak headroom, band response, stereo isolation, transition retries, UART validation and storage passed.");
 }

@@ -64,12 +64,12 @@ class PanelServer(ThreadingHTTPServer):
             self.volume = command['volume']
         elif command.keys() == {'eq'}:
             eq = command['eq']
-            if not isinstance(eq, list) or len(eq) != 3 or not all(integer_in_range(db, -6, 6) for db in eq):
-                raise ValueError('EQ requires three integers from -6 to 6 dB.')
+            if not isinstance(eq, list) or len(eq) != 3 or not all(integer_in_range(db, -12, 12) for db in eq):
+                raise ValueError('EQ requires three integers from -12 to 12 dB.')
             self.eq = eq
         elif command.keys() == {'band', 'db'}:
             band, db = command['band'], command['db']
-            if not integer_in_range(band, 0, 2) or not integer_in_range(db, -6, 6):
+            if not integer_in_range(band, 0, 2) or not integer_in_range(db, -12, 12):
                 raise ValueError('Invalid equalizer band or gain.')
             self.eq[band] = db
         else:

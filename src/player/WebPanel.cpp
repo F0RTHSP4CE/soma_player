@@ -137,7 +137,7 @@ esp_err_t updateState(httpd_req_t *request) {
   } else if (doc.size() == 1 && doc.containsKey("eq")) {
     EqualizerSettings settings;
     if (!readEqualizer(doc["eq"], settings))
-      return apiError(request, "400 Bad Request", "EQ requires three integers from -6 to 6 dB.");
+      return apiError(request, "400 Bad Request", "EQ requires three integers from -12 to 12 dB.");
     if (!setEqualizer(settings))
       return apiError(request, "500 Internal Server Error", "Could not save equalizer settings.");
   } else if (doc.size() == 2 && doc["band"].is<int>() && doc["db"].is<int>()) {

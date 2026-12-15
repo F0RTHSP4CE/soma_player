@@ -128,7 +128,7 @@ the player state with the encoder.
   seconds** after the last encoder activity. When it closes in Tuning, station
   browsing resumes with a fresh countdown.
 - Open **Equalizer**, then turn to select Bass, Mid or Treble. Press to edit,
-  turn to adjust in 1 dB steps from −6 to +6 dB, and press again to return to
+  turn to adjust in 1 dB steps from −12 to +12 dB, and press again to return to
   band selection. **Reset to flat** applies 0 dB to all three bands. Hold to
   return to the menu or leave the editor idle for 15 seconds to close it.
   EQ adjustments take effect during playback. All three bands are saved together
@@ -371,7 +371,7 @@ Requests carry nonzero unsigned `id` values:
 
 Volume, station selection, EQ and backlight brightness receive `ack` or `error`
 with the same ID and set absolute state. EQ carries exactly three integers in
-bass, mid and treble order from −6 to +6. The UI coalesces volume and EQ changes
+bass, mid and treble order from −12 to +12. The UI coalesces volume and EQ changes
 and sends the latest value at most once per 50 ms. It sends brightness after
 300 ms without adjustment or when leaving the slider. Unacknowledged commands
 get up to three transmissions, one second apart, before the UI requests state.

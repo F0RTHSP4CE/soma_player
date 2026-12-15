@@ -5,8 +5,8 @@
 namespace player {
 struct EqualizerSettings {
   static constexpr int kBands = 3;
-  static constexpr int kMinDb = -6;
-  static constexpr int kMaxDb = 6;
+  static constexpr int kMinDb = -12;
+  static constexpr int kMaxDb = 12;
 
   static bool validDb(int value) { return value >= kMinDb && value <= kMaxDb; }
 
